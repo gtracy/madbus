@@ -109,6 +109,25 @@ describe('TransitAPI', () => {
       expect(result).toEqual([]);
       expect(console.error).toHaveBeenCalled();
     });
+
+    test('returns empty array when stops JSON is not an array', async () => {
+      global.fetch.mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue({ error: 'unexpected object' })
+      });
+
+      const result = await api.getStops();
+      expect(result).toEqual([]);
+      expect(console.error).toHaveBeenCalledWith('JSON data is invalid. Expected an array.');
+    });
+
+    test('returns empty array when stops fetch throws a network error', async () => {
+      global.fetch.mockRejectedValue(new Error('Network down'));
+
+      const result = await api.getStops();
+      expect(result).toEqual([]);
+      expect(console.error).toHaveBeenCalledWith('Error fetching or parsing JSON:', expect.any(Error));
+    });
   });
 
   describe('getStopLocation', () => {

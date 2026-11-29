@@ -188,17 +188,18 @@ function UpcomingArrivals({routes}) {
 }
 
 export default function Arrival({activeStopID,refresh}) {
-    const [arrivals,setArrivals] = useState({"status":-1});
+    const [arrivals,setArrivals] = useState([]);
     const [loading,setLoading] = useState(true);
 
     useEffect( () => {
         setLoading(true);
         transit.getArrivals(activeStopID)
           .then(result => {
-            setArrivals(result)
+            setArrivals(Array.isArray(result) ? result : []);
           })
           .catch(error => {
             console.error("error loading arrival data");
+            setArrivals([]);
           })
           .finally(() => {
             setLoading(false);

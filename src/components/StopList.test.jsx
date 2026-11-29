@@ -126,4 +126,69 @@ describe('StopList Component', () => {
     expect(stored).toHaveLength(2);
     expect(stored.find(b => b.stop_code === '2389')).toBeUndefined();
   });
+
+  test('deletes a non-active bookmark without changing active stop selection', () => {
+    const handleSelectionMock = vi.fn();
+    render(
+      <MemoryRouter>
+        <BookmarkProvider>
+          <StopList activeStopID="2389" handleSelection={handleSelectionMock} />
+        </BookmarkProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByText('2389'));
+    fireEvent.click(screen.getByText('Edit'));
+
+    const deleteSVGs = screen.getAllByTestId('DeleteIcon');
+    fireEvent.click(deleteSVGs[1]); // Delete '1100' while '2389' is active
+
+    expect(handleSelectionMock).not.toHaveBeenCalled();
+    const stored = JSON.parse(localStorage.getItem('bookmarks'));
+    expect(stored).toHaveLength(2);
+    expect(stored.find(b => b.stop_code === '1100')).toBeUndefined();
+  });
+
+  test('toggles Edit and Done mode and falls back to first bookmark if activeStopID is unknown', () => {
+    render(
+      <MemoryRouter>
+        <BookmarkProvider>
+          <StopList activeStopID="9999" handleSelection={vi.fn()} />
+        </BookmarkProvider>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('2389')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('2389'));
+    fireEvent.click(screen.getByText('Edit'));
+    expect(screen.getByText('Done')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Done'));
+    expect(screen.getByText('Edit')).toBeInTheDocument();
+    expect(screen.queryByTestId('DeleteIcon')).not.toBeInTheDocument();
+  });
+
+  test('restores defaults and selects fallback stop when last bookmark is deleted', () => {
+    localStorage.setItem('bookmarks', JSON.stringify([
+      { stopID: '1234', stop_code: '1234', intersection: 'Only Stop', direction: 'Northbound' }
+    ]));
+    const handleSelectionMock = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <BookmarkProvider>
+          <StopList activeStopID="1234" handleSelection={handleSelectionMock} />
+        </BookmarkProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByText('1234'));
+    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(screen.getByTestId('DeleteIcon'));
+
+    expect(handleSelectionMock).toHaveBeenCalledWith('2389');
+    const stored = JSON.parse(localStorage.getItem('bookmarks'));
+    expect(stored).toHaveLength(3);
+  });
 });

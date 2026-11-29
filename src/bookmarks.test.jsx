@@ -15,6 +15,7 @@ function BookmarkTestComponent() {
         Set One Bookmark
       </button>
       <button onClick={() => setBookmarks([])}>Clear Bookmarks</button>
+      <button onClick={() => setBookmarks('invalid')}>Set Invalid Bookmarks</button>
     </div>
   );
 }
@@ -85,5 +86,33 @@ describe('BookmarkProvider and useBookmarks', () => {
     // Should inject defaults
     expect(screen.getByTestId('bookmarks-length').textContent).toBe('3');
     expect(screen.getByTestId('first-bookmark').textContent).toBe('2389');
+  });
+
+  test('falls back to defaults when localStorage contains malformed JSON', () => {
+    localStorage.setItem('bookmarks', '{not-valid-json');
+
+    render(
+      <BookmarkProvider>
+        <BookmarkTestComponent />
+      </BookmarkProvider>
+    );
+
+    expect(screen.getByTestId('bookmarks-length').textContent).toBe('3');
+    expect(screen.getByTestId('first-bookmark').textContent).toBe('2389');
+  });
+
+  test('ignores non-array values passed to setBookmarks', () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    render(
+      <BookmarkProvider>
+        <BookmarkTestComponent />
+      </BookmarkProvider>
+    );
+
+    fireEvent.click(screen.getByText('Set Invalid Bookmarks'));
+
+    expect(logSpy).toHaveBeenCalledWith('ERROR: stop list needs to be a list');
+    expect(screen.getByTestId('bookmarks-length').textContent).toBe('3');
+    logSpy.mockRestore();
   });
 });

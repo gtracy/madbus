@@ -70,4 +70,79 @@ describe('Arrival Component', () => {
 
     expect(screen.getByText('no routes coming at this stop currently')).toBeInTheDocument();
   });
+
+  test('renders "here!" when first arrival is 0 minutes away and singular "minute" for 1 minute', async () => {
+    mockGetArrivals.mockResolvedValue([
+      { routeID: '02', minutes: 0, destination: 'CAPITOL SQUARE', arrivalTime: '12:00 PM' }
+    ]);
+
+    let rerender;
+    await act(async () => {
+      ({ rerender } = render(<Arrival activeStopID="0200" refresh={false} />));
+    });
+
+    expect(screen.getByText('here!')).toBeInTheDocument();
+    expect(screen.queryByText('minutes')).not.toBeInTheDocument();
+    expect(screen.queryByText('minute')).not.toBeInTheDocument();
+
+    mockGetArrivals.mockResolvedValue([
+      { routeID: '02', minutes: 1, destination: 'CAPITOL SQUARE', arrivalTime: '12:01 PM' }
+    ]);
+
+    await act(async () => {
+      rerender(<Arrival activeStopID="0200" refresh={true} />);
+    });
+
+    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getByText('minute')).toBeInTheDocument();
+  });
+
+  test('renders arrivalTime when upcoming arrival is over 45 minutes and truncates at 20 arrivals', async () => {
+    const routes = Array.from({ length: 21 }, (_, idx) => ({
+      routeID: idx === 20 ? '99' : String(idx + 1).padStart(2, '0'),
+      minutes: idx === 1 ? 50 : idx + 2,
+      destination: 'WEST TRANSFER',
+      arrivalTime: '1:30 PM'
+    }));
+    mockGetArrivals.mockResolvedValue(routes);
+
+    await act(async () => {
+      render(<Arrival activeStopID="0200" refresh={false} />);
+    });
+
+    expect(screen.getByText('1:30 PM')).toBeInTheDocument();
+    expect(screen.getByText('... more coming ...')).toBeInTheDocument();
+    expect(screen.queryByText('99')).not.toBeInTheDocument();
+  });
+
+  test('handles getArrivals rejection gracefully without crashing', async () => {
+    mockGetArrivals.mockRejectedValue(new Error('API failure'));
+
+    await act(async () => {
+      render(<Arrival activeStopID="0200" refresh={false} />);
+    });
+
+    expect(console.error).toHaveBeenCalledWith('error loading arrival data');
+    expect(screen.getByText('no routes coming at this stop currently')).toBeInTheDocument();
+  });
+
+  test('re-fetches arrivals when activeStopID or refresh prop changes', async () => {
+    mockGetArrivals.mockResolvedValue([]);
+
+    let rerender;
+    await act(async () => {
+      ({ rerender } = render(<Arrival activeStopID="0200" refresh={false} />));
+    });
+    expect(mockGetArrivals).toHaveBeenCalledWith('0200');
+
+    await act(async () => {
+      rerender(<Arrival activeStopID="1100" refresh={false} />);
+    });
+    expect(mockGetArrivals).toHaveBeenCalledWith('1100');
+
+    await act(async () => {
+      rerender(<Arrival activeStopID="1100" refresh={true} />);
+    });
+    expect(mockGetArrivals).toHaveBeenCalledTimes(3);
+  });
 });

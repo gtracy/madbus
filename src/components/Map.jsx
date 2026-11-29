@@ -50,7 +50,9 @@ export default function MapComponent(user) {
                 console.log('ERROR: unable to load stop data');
                 gaEvents.eventOccurred('stop data load fail');
             });
+    }, []);
 
+    useEffect(() => {
         if (navigator.geolocation && !userMoved) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -60,7 +62,7 @@ export default function MapComponent(user) {
                 (error) => console.error("Error retrieving user location:", error)
             );
         }
-    }, [stops,userMoved]);
+    }, [userMoved]);
 
     return (
         <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY}>

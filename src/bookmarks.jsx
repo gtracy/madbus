@@ -14,11 +14,14 @@ function BookmarkProvider({ children }) {
     const [bookmarks, setBookmarksState] = useState(getBookmarks());
   
     function getBookmarks() {
-        const bookmarks = JSON.parse(localStorage.getItem('bookmarks'));
-        if (!bookmarks) {
-            return bookmarkDefaults;
-        } else {
+        try {
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks'));
+            if (!Array.isArray(bookmarks) || bookmarks.length === 0) {
+                return bookmarkDefaults;
+            }
             return bookmarks;
+        } catch (e) {
+            return bookmarkDefaults;
         }
     }
     
