@@ -1,9 +1,12 @@
 name: CI
 
-# Runs the test suite on every pull request to main, so a PR cannot be
-# reviewed or merged with no automated test signal. Mirrors the Amplify
-# build (same Node version and install steps) but without the deploy.
+# Runs the test suite on every push or pull request to main, so changes have
+# automated test signal. Mirrors the Amplify build (same Node version and
+# install steps) but without the deploy.
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
