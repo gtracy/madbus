@@ -1,0 +1,32 @@
+name: CI
+
+# Runs the test suite on every pull request to main, so a PR cannot be
+# reviewed or merged with no automated test signal. Mirrors the Amplify
+# build (same Node version and install steps) but without the deploy.
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Verify production build
+        run: npm run build
