@@ -3,6 +3,9 @@ Minimalist interface for finding your Madison bus.
 
 [madisonbus.org](https://madisonbus.org)
 
+[![CI](https://github.com/gtracy/madbus/actions/workflows/ci.yml/badge.svg)](https://github.com/gtracy/madbus/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/gtracy/madbus/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/gtracy/madbus/actions/workflows/github-code-scanning/codeql)
+
 ## Developers
 
 In the project directory, you can run:
@@ -22,3 +25,6 @@ It correctly bundles React in production mode and optimizes the build for the be
 
 The build is minified and the filenames include the hashes.<br />
 Your app is ready to be deployed!
+
+## Deployment
+For the live project, the build pipeline is baked into AWS Amplify but anything is possible.
