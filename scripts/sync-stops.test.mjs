@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import {
+  DEFAULT_OUTPUT_PATH,
   extractFileFromZip,
   parseCsv,
   stripTrailingParens,
@@ -260,5 +262,45 @@ describe('extractFileFromZip and parseStopsFromZipBuffer', () => {
 
   it('throws on an invalid ZIP buffer', () => {
     expect(() => extractFileFromZip(Buffer.from('not a zip'), 'stops.txt')).toThrow(/Invalid ZIP/);
+  });
+});
+
+describe('public/stops.json data integrity', () => {
+  const VALID_DIRECTIONS = new Set(['Northbound', 'Southbound', 'Eastbound', 'Westbound', '']);
+  const DEFAULT_BOOKMARK_STOP_CODES = ['2389', '1100', '1509'];
+
+  it('contains a valid, non-truncated, deduplicated set of Madison Metro stops', () => {
+    const raw = fs.readFileSync(DEFAULT_OUTPUT_PATH, 'utf8');
+    const stops = JSON.parse(raw);
+
+    expect(Array.isArray(stops)).toBe(true);
+    expect(stops.length).toBeGreaterThanOrEqual(1000);
+
+    const seenCodes = new Set();
+    for (const stop of stops) {
+      expect(typeof stop.stop_code).toBe('string');
+      expect(stop.stop_code.length).toBeGreaterThan(0);
+      expect(stop.stopID).toBe(stop.stop_code);
+      expect(seenCodes.has(stop.stop_code)).toBe(false);
+      seenCodes.add(stop.stop_code);
+
+      expect(typeof stop.intersection).toBe('string');
+      expect(stop.intersection.trim().length).toBeGreaterThan(0);
+
+      const lat = parseFloat(stop.lat);
+      const lon = parseFloat(stop.lon);
+      expect(Number.isFinite(lat)).toBe(true);
+      expect(Number.isFinite(lon)).toBe(true);
+      expect(lat).toBeGreaterThanOrEqual(42.8);
+      expect(lat).toBeLessThanOrEqual(43.4);
+      expect(lon).toBeGreaterThanOrEqual(-89.9);
+      expect(lon).toBeLessThanOrEqual(-89.0);
+
+      expect(VALID_DIRECTIONS.has(stop.direction)).toBe(true);
+    }
+
+    for (const defaultCode of DEFAULT_BOOKMARK_STOP_CODES) {
+      expect(seenCodes.has(defaultCode)).toBe(true);
+    }
   });
 });

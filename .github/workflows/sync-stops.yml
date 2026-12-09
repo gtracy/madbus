@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: 'npm'
 
       - name: Sync stops from official GTFS feed
         id: sync
@@ -44,6 +45,13 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "Detected changes to public/stops.json."
           fi
+
+      - name: Validate updated stops with tests and production build
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm test
+          npm run build
 
       - name: Open or update pull request
         if: steps.diff.outputs.changed == 'true'
