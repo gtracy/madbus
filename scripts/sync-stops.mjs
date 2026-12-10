@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
-export const GTFS_URL = 'http://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip';
+export const GTFS_URL = 'https://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip';
 export const GTFS_FALLBACK_URL = 'https://files.mobilitydatabase.org/mdb-394/latest.zip';
 export const GTFS_URLS = [GTFS_URL, GTFS_FALLBACK_URL];
 export const DEFAULT_FETCH_TIMEOUT_MS = 15_000;

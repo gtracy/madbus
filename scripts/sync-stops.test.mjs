@@ -270,8 +270,8 @@ describe('extractFileFromZip and parseStopsFromZipBuffer', () => {
 });
 
 describe('downloadGtfsZip', () => {
-  it('uses the official HTTP producer URL first and Mobility Database HTTPS mirror as fallback', () => {
-    expect(GTFS_URL).toBe('http://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip');
+  it('uses the official HTTPS producer URL first and Mobility Database HTTPS mirror as fallback', () => {
+    expect(GTFS_URL).toBe('https://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip');
     expect(GTFS_FALLBACK_URL).toBe('https://files.mobilitydatabase.org/mdb-394/latest.zip');
     expect(GTFS_URLS).toEqual([GTFS_URL, GTFS_FALLBACK_URL]);
   });
@@ -284,13 +284,13 @@ describe('downloadGtfsZip', () => {
       return { ok: true, status: 200, arrayBuffer: async () => payload };
     };
 
-    const result = await downloadGtfsZip(['http://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
+    const result = await downloadGtfsZip(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
       fetchImpl,
       logger: { warn: () => {} },
     });
 
-    expect(calls).toEqual(['http://primary.test/gtfs.zip']);
-    expect(result.sourceUrl).toBe('http://primary.test/gtfs.zip');
+    expect(calls).toEqual(['https://primary.test/gtfs.zip']);
+    expect(result.sourceUrl).toBe('https://primary.test/gtfs.zip');
     expect(result.zipBuffer).toEqual(payload);
   });
 
@@ -308,12 +308,12 @@ describe('downloadGtfsZip', () => {
       return { ok: true, status: 200, arrayBuffer: async () => payload };
     };
 
-    const result = await downloadGtfsZip(['http://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
+    const result = await downloadGtfsZip(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
       fetchImpl,
       logger: { warn: (msg) => warnings.push(msg) },
     });
 
-    expect(calls).toEqual(['http://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip']);
+    expect(calls).toEqual(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip']);
     expect(result.sourceUrl).toBe('https://fallback.test/gtfs.zip');
     expect(result.zipBuffer).toEqual(payload);
     expect(warnings).toHaveLength(1);
@@ -329,7 +329,7 @@ describe('downloadGtfsZip', () => {
     };
 
     await expect(
-      downloadGtfsZip(['http://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
+      downloadGtfsZip(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
         fetchImpl,
         logger: { warn: () => {} },
       })
