@@ -106,6 +106,8 @@ export default function StopList({activeStopID, handleSelection}) {
             anchorEl={anchorEl}
             open={open}
             onClose={handleClose}
+            disableEnforceFocus
+            transitionDuration={0}
         >
             {bookmarks.map((stop, index) => (
                 <MenuItem
