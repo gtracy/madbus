@@ -8,6 +8,14 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
     ],
+    server: {
+      proxy: {
+        '/bustime': {
+          target: 'https://metromap.cityofmadison.com',
+          changeOrigin: true,
+        },
+      },
+    },
     build: {
       outDir: 'build',
       emptyOutDir: true,

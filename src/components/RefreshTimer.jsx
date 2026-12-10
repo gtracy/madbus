@@ -11,20 +11,13 @@ import { gaEvents } from '../analytics';
 
 const REFRESH_RATE = 30; // 30 seconds
 
-function prettyProgressLabel(progress) {
-  // progress is a value between 0 - 100
-  // invert it so it appears like a countdown timer
-  // with REFRESH_RATE at the top
-  return (REFRESH_RATE - Math.round((progress/100)*REFRESH_RATE));
-}
-
-function CircularProgressWithLabel(props) {
+function CircularProgressWithLabel({ value, secondsLeft }) {
   return (
     <Box sx={{ position: 'relative', display: 'inline-flex' }}>
       <CircularProgress 
         variant="determinate"
         color="secondary"
-        {...props} 
+        value={value}
       />
       <Box
         sx={{
@@ -38,11 +31,11 @@ function CircularProgressWithLabel(props) {
           justifyContent: 'center',
         }}
       >
-        { (props.value > 99 ) ?
+        { (value > 99) ?
           <AutoModeIcon color="secondary"/>
         :
           <Typography variant="caption" component="div" sx={{ color: '#ffffff' }}>
-            {prettyProgressLabel(props.value)}
+            {secondsLeft}
           </Typography>
         } 
       </Box>
@@ -57,30 +50,31 @@ CircularProgressWithLabel.propTypes = {
    * @default 0
    */
   value: PropTypes.number.isRequired,
+  secondsLeft: PropTypes.number.isRequired,
 };
 
 export default function RefreshTimer({handleRefresh}) {
-  const [progress, setProgress] = useState(0);
-
-  // the refresh rate is a clock value, but the progress
-  // circle is based on a "percentage complete" 0-100
-  const computeProgress = (prevProgress) => {
-    return (prevProgress >= 100) ? 0 : prevProgress + 1;
-  }
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-        let newProgress = computeProgress(progress);
-        if( newProgress === 0 ) {
-          gaEvents.eventOccurred("arrival refresh");
-          handleRefresh(true);
-        }
-        setProgress(newProgress);
-      }, 1000);
+      setElapsed((prev) => prev + 1);
+    }, 1000);
     return () => {
       clearInterval(timer);
     };
-  });
+  }, []);
 
-  return <CircularProgressWithLabel value={progress} icon="check"/>;
+  useEffect(() => {
+    if (elapsed >= REFRESH_RATE) {
+      gaEvents.eventOccurred("arrival refresh");
+      handleRefresh(true);
+      setElapsed(0);
+    }
+  }, [elapsed, handleRefresh]);
+
+  const progress = Math.min(100, (elapsed / REFRESH_RATE) * 100);
+  const secondsLeft = Math.max(0, REFRESH_RATE - elapsed);
+
+  return <CircularProgressWithLabel value={progress} secondsLeft={secondsLeft} />;
 }

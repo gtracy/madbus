@@ -26,31 +26,31 @@ describe('RefreshTimer', () => {
     expect(screen.getByText('30')).toBeInTheDocument();
   });
 
-  test('counts down seconds', () => {
+  test('counts down one second per second', () => {
     render(<RefreshTimer handleRefresh={vi.fn()} />);
 
-    // Advance 5 seconds, 1 second at a time to handle interval clearing/recreating on render
-    for (let i = 0; i < 5; i++) {
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-    }
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
 
-    // 30 - Math.round(5/100 * 30) = 30 - 2 = 28
-    expect(screen.getByText('28')).toBeInTheDocument();
+    expect(screen.getByText('25')).toBeInTheDocument();
   });
 
-  test('triggers handleRefresh and resets when timer reaches threshold', () => {
+  test('triggers handleRefresh and resets to 30 after 30 seconds', () => {
     const handleRefreshMock = vi.fn();
     render(<RefreshTimer handleRefresh={handleRefreshMock} />);
 
-    // Advance 101 seconds to count progress up to 100 and reset it, triggering the callback
-    for (let i = 0; i < 101; i++) {
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-    }
+    act(() => {
+      vi.advanceTimersByTime(29000);
+    });
+    expect(handleRefreshMock).not.toHaveBeenCalled();
+    expect(screen.getByText('1')).toBeInTheDocument();
 
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(handleRefreshMock).toHaveBeenCalledTimes(1);
     expect(handleRefreshMock).toHaveBeenCalledWith(true);
+    expect(screen.getByText('30')).toBeInTheDocument();
   });
 });

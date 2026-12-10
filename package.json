@@ -23,7 +23,8 @@
     "build": "vite build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync-stops": "node scripts/sync-stops.mjs"
   },
   "browserslist": {
     "production": [
