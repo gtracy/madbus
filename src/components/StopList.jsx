@@ -75,6 +75,8 @@ export default function StopList({activeStopID, handleSelection}) {
         gaEvents.buttonClick("stopList add");
 
         blurActiveElement();
+        setAnchorEl(null);
+        setShowDeleteButtons(false);
         navigate('/map');
     }
     const handleMenuEditClick = () => {
@@ -107,7 +109,7 @@ export default function StopList({activeStopID, handleSelection}) {
             open={open}
             onClose={handleClose}
             disableEnforceFocus
-            transitionDuration={0}
+            disableRestoreFocus
         >
             {bookmarks.map((stop, index) => (
                 <MenuItem
