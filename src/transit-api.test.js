@@ -90,7 +90,7 @@ describe('TransitAPI', () => {
 
       const firstResult = await api.getStops();
       expect(global.fetch).toHaveBeenCalledTimes(1);
-      expect(global.fetch).toHaveBeenCalledWith('stops.json');
+      expect(global.fetch).toHaveBeenCalledWith('/stops.json');
       expect(firstResult).toEqual(mockStops);
 
       // Second call should return cached stop details without calling fetch again

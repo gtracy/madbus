@@ -62,7 +62,7 @@ function ArrivalCountdown({routes}) {
                         Route {routeid}<ArrowRight fontSize="small" sx={{ mx: 0.5 }}/>{prettyDestination(destination)}
                     </Typography>
 
-                    <Typography variant="h1">{minutes}</Typography>
+                    <Typography variant="h1" component="p">{minutes}</Typography>
                     <Typography variant="caption">{minuteLabel}</Typography>
                 </Box>
                 : <Box
@@ -178,7 +178,7 @@ function UpcomingArrivals({routes}) {
                 width: '100%',
             }}
         >
-        <table>
+        <table aria-label="Upcoming bus arrivals">
             <tbody>
                 {arrivals}
             </tbody>

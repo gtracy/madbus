@@ -48,14 +48,18 @@ describe('Arrival Component', () => {
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
-    // Check Countdown displays the first route
+    // Check Countdown displays the first route and is not an h1
     expect(screen.getByText(/Route/)).toBeInTheDocument();
     expect(screen.getByText(/02/)).toBeInTheDocument();
     expect(screen.getByText(/West Transfer/)).toBeInTheDocument();
-    expect(screen.getByText('8')).toBeInTheDocument();
+    const countdown = screen.getByText('8');
+    expect(countdown).toBeInTheDocument();
+    expect(countdown.tagName).toBe('P');
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByText('minutes')).toBeInTheDocument();
 
-    // Check Upcoming Arrivals table displays the second route
+    // Check Upcoming Arrivals table has accessible label and displays the second route
+    expect(screen.getByRole('table', { name: /upcoming bus arrivals/i })).toBeInTheDocument();
     expect(screen.getByText(/08/)).toBeInTheDocument();
     expect(screen.getByText(/Spring Harbor/)).toBeInTheDocument();
     expect(screen.getByText(/12/)).toBeInTheDocument();

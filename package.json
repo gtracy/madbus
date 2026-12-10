@@ -20,7 +20,7 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview"

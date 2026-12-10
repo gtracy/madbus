@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import ReactGA from 'react-ga4';
 import StopList from './StopList';
 import { BookmarkProvider } from '../bookmarks';
 
@@ -14,19 +15,10 @@ vi.mock('react-ga4', () => ({
   event: vi.fn(),
 }));
 
-const mockNavigate = vi.fn();
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual('react-router');
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
-
 describe('StopList Component', () => {
   beforeEach(() => {
     localStorage.clear();
-    mockNavigate.mockClear();
+    ReactGA.event.mockClear();
   });
 
   test('renders default selected stop on mount', () => {
@@ -79,7 +71,7 @@ describe('StopList Component', () => {
     expect(handleSelectionMock).toHaveBeenCalledWith('1100');
   });
 
-  test('navigates to map page when Add button is clicked', () => {
+  test('renders Add as a link to /map and tracks analytics when clicked', () => {
     render(
       <MemoryRouter>
         <BookmarkProvider>
@@ -91,10 +83,15 @@ describe('StopList Component', () => {
     // Open dropdown
     fireEvent.click(screen.getByText('2389'));
 
-    // Click Add button
-    fireEvent.click(screen.getByText('Add'));
+    // Verify Add is a real <a href="/map"> link and fires analytics on click
+    const addLink = screen.getByRole('link', { name: /add/i });
+    expect(addLink).toHaveAttribute('href', '/map');
+    fireEvent.click(addLink);
 
-    expect(mockNavigate).toHaveBeenCalledWith('/map');
+    expect(ReactGA.event).toHaveBeenCalledWith({
+      category: 'button click',
+      action: 'stopList add',
+    });
   });
 
   test('deletes a bookmark when Delete button is clicked in edit mode', () => {
@@ -149,7 +146,7 @@ describe('StopList Component', () => {
     expect(stored.find(b => b.stop_code === '1100')).toBeUndefined();
   });
 
-  test('toggles Edit and Done mode and falls back to first bookmark if activeStopID is unknown', () => {
+  test('toggles Edit and Done mode and displays unbookmarked activeStopID without selecting a bookmark', () => {
     render(
       <MemoryRouter>
         <BookmarkProvider>
@@ -158,9 +155,13 @@ describe('StopList Component', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('2389')).toBeInTheDocument();
+    expect(screen.getByText('9999')).toBeInTheDocument();
+    expect(screen.getByText('Not bookmarked')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('2389'));
+    fireEvent.click(screen.getByText('9999'));
+    const menuItems = screen.getAllByRole('menuitem');
+    expect(menuItems.every((item) => !item.classList.contains('Mui-selected'))).toBe(true);
+
     fireEvent.click(screen.getByText('Edit'));
     expect(screen.getByText('Done')).toBeInTheDocument();
 
