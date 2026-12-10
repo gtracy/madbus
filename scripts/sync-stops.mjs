@@ -3,7 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
-export const GTFS_URL = 'https://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip';
+export const GTFS_URL = 'http://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip';
+export const GTFS_FALLBACK_URL = 'https://files.mobilitydatabase.org/mdb-394/latest.zip';
+export const GTFS_URLS = [GTFS_URL, GTFS_FALLBACK_URL];
+export const DEFAULT_FETCH_TIMEOUT_MS = 15_000;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -263,25 +266,66 @@ export function parseStopsFromZipBuffer(zipBuffer) {
 }
 
 /**
+ * Downloads the GTFS ZIP archive from the first reachable URL in `urls`.
+ * Falls back to subsequent URLs (e.g., the Mobility Database mirror) if the
+ * primary host is unreachable, times out, or returns a non-OK HTTP status.
+ */
+export async function downloadGtfsZip(
+  urls = GTFS_URLS,
+  { fetchImpl = fetch, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS, logger = console } = {}
+) {
+  const errors = [];
+
+  for (let i = 0; i < urls.length; i += 1) {
+    const url = urls[i];
+    try {
+      const fetchOptions =
+        timeoutMs > 0 && typeof AbortSignal?.timeout === 'function'
+          ? { signal: AbortSignal.timeout(timeoutMs) }
+          : undefined;
+      const response = await fetchImpl(url, fetchOptions);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const zipBuffer = Buffer.from(await response.arrayBuffer());
+      return { zipBuffer, sourceUrl: url };
+    } catch (err) {
+      const reason = err?.cause?.message || err?.message || String(err);
+      errors.push(`${url}: ${reason}`);
+      if (i < urls.length - 1) {
+        logger?.warn?.(
+          `Warning: failed to download GTFS feed from ${url} (${reason}); trying fallback ${urls[i + 1]}`
+        );
+      }
+    }
+  }
+
+  throw new Error(`Failed to download GTFS feed from all sources:\n  - ${errors.join('\n  - ')}`);
+}
+
+/**
  * Downloads (or reads from a local path) the Madison Metro GTFS feed and writes
  * compact stops JSON to outputPath.
  */
 export async function syncStops({
-  zipUrl = GTFS_URL,
+  zipUrl,
+  zipUrls = GTFS_URLS,
   zipFilePath,
   outputPath = DEFAULT_OUTPUT_PATH,
   fetchImpl = fetch,
+  timeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
+  logger = console,
 } = {}) {
   let zipBuffer;
+  let sourceUrl = null;
 
   if (zipFilePath) {
     zipBuffer = fs.readFileSync(zipFilePath);
   } else {
-    const response = await fetchImpl(zipUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to download GTFS feed from ${zipUrl}: HTTP ${response.status}`);
-    }
-    zipBuffer = Buffer.from(await response.arrayBuffer());
+    const urls = zipUrl ? [zipUrl] : zipUrls;
+    const downloaded = await downloadGtfsZip(urls, { fetchImpl, timeoutMs, logger });
+    zipBuffer = downloaded.zipBuffer;
+    sourceUrl = downloaded.sourceUrl;
   }
 
   const { stops, feedVersion } = parseStopsFromZipBuffer(zipBuffer);
@@ -289,16 +333,20 @@ export async function syncStops({
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, JSON.stringify(stops), 'utf8');
 
-  return { stops, feedVersion, outputPath };
+  return { stops, feedVersion, outputPath, sourceUrl };
 }
 
 async function main() {
   const args = process.argv.slice(2);
+  let zipUrl;
   let zipFilePath;
   let outputPath = DEFAULT_OUTPUT_PATH;
 
   for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === '--file' && args[i + 1]) {
+    if (args[i] === '--url' && args[i + 1]) {
+      zipUrl = args[i + 1];
+      i += 1;
+    } else if (args[i] === '--file' && args[i + 1]) {
       zipFilePath = args[i + 1];
       i += 1;
     } else if (args[i] === '--out' && args[i + 1]) {
@@ -308,6 +356,7 @@ async function main() {
   }
 
   const { stops, feedVersion, outputPath: writtenPath } = await syncStops({
+    zipUrl,
     zipFilePath,
     outputPath,
   });
