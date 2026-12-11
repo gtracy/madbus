@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import {
   DEFAULT_OUTPUT_PATH,
+  GTFS_URL,
+  GTFS_FALLBACK_URL,
+  GTFS_URLS,
+  downloadGtfsZip,
   extractFileFromZip,
   parseCsv,
   stripTrailingParens,
@@ -262,6 +266,74 @@ describe('extractFileFromZip and parseStopsFromZipBuffer', () => {
 
   it('throws on an invalid ZIP buffer', () => {
     expect(() => extractFileFromZip(Buffer.from('not a zip'), 'stops.txt')).toThrow(/Invalid ZIP/);
+  });
+});
+
+describe('downloadGtfsZip', () => {
+  it('uses the official HTTPS producer URL first and Mobility Database HTTPS mirror as fallback', () => {
+    expect(GTFS_URL).toBe('https://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip');
+    expect(GTFS_FALLBACK_URL).toBe('https://files.mobilitydatabase.org/mdb-394/latest.zip');
+    expect(GTFS_URLS).toEqual([GTFS_URL, GTFS_FALLBACK_URL]);
+  });
+
+  it('returns the buffer from the primary URL when reachable', async () => {
+    const payload = Buffer.from('primary-zip');
+    const calls = [];
+    const fetchImpl = async (url) => {
+      calls.push(url);
+      return { ok: true, status: 200, arrayBuffer: async () => payload };
+    };
+
+    const result = await downloadGtfsZip(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
+      fetchImpl,
+      logger: { warn: () => {} },
+    });
+
+    expect(calls).toEqual(['https://primary.test/gtfs.zip']);
+    expect(result.sourceUrl).toBe('https://primary.test/gtfs.zip');
+    expect(result.zipBuffer).toEqual(payload);
+  });
+
+  it('falls back to the secondary URL when the primary times out or fails', async () => {
+    const payload = Buffer.from('fallback-zip');
+    const calls = [];
+    const warnings = [];
+    const fetchImpl = async (url) => {
+      calls.push(url);
+      if (url.includes('primary')) {
+        const err = new TypeError('fetch failed');
+        err.cause = new Error('Connect Timeout Error');
+        throw err;
+      }
+      return { ok: true, status: 200, arrayBuffer: async () => payload };
+    };
+
+    const result = await downloadGtfsZip(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
+      fetchImpl,
+      logger: { warn: (msg) => warnings.push(msg) },
+    });
+
+    expect(calls).toEqual(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip']);
+    expect(result.sourceUrl).toBe('https://fallback.test/gtfs.zip');
+    expect(result.zipBuffer).toEqual(payload);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('Connect Timeout Error');
+  });
+
+  it('throws a combined error when all sources fail', async () => {
+    const fetchImpl = async (url) => {
+      if (url.includes('primary')) {
+        throw new Error('ECONNREFUSED');
+      }
+      return { ok: false, status: 503, arrayBuffer: async () => Buffer.alloc(0) };
+    };
+
+    await expect(
+      downloadGtfsZip(['https://primary.test/gtfs.zip', 'https://fallback.test/gtfs.zip'], {
+        fetchImpl,
+        logger: { warn: () => {} },
+      })
+    ).rejects.toThrow(/ECONNREFUSED[\s\S]*HTTP 503/);
   });
 });
 
