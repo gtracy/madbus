@@ -62,16 +62,36 @@ function upsertCanonical(html, url) {
   return html.replace(/<\/head>/i, () => `    ${tag}\n  </head>`);
 }
 
+const PRERENDER_LD_START = '<!--prerender-ld-start-->';
+const PRERENDER_LD_END = '<!--prerender-ld-end-->';
+
+function stripMarkedBlock(html, startMarker, endMarker) {
+  let result = html;
+  while (true) {
+    const startIdx = result.indexOf(startMarker);
+    if (startIdx === -1) break;
+    const endIdx = result.indexOf(endMarker, startIdx + startMarker.length);
+    if (endIdx === -1) break;
+    let sliceStart = startIdx;
+    while (sliceStart > 0 && (result[sliceStart - 1] === ' ' || result[sliceStart - 1] === '\t')) {
+      sliceStart -= 1;
+    }
+    if (sliceStart > 0 && result[sliceStart - 1] === '\n') {
+      sliceStart -= 1;
+    }
+    result = result.slice(0, sliceStart) + result.slice(endIdx + endMarker.length);
+  }
+  return result;
+}
+
 function upsertPrerenderJsonLd(html, routeKey, data, { skipIfAnyLdExists = false } = {}) {
-  const existingPrerenderPattern =
-    /\s*<script\b[^>]*data-prerender-ld=["'][^"']*["'][^>]*>[\s\S]*?<\/script>/gi;
-  const cleaned = html.replace(existingPrerenderPattern, '');
+  const cleaned = stripMarkedBlock(html, PRERENDER_LD_START, PRERENDER_LD_END);
 
   if (skipIfAnyLdExists && /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>/i.test(cleaned)) {
     return cleaned;
   }
 
-  const block = `    <script type="application/ld+json" data-prerender-ld="${routeKey}">\n${serializeJsonLd(data)}\n    </script>`;
+  const block = `    ${PRERENDER_LD_START}\n    <script type="application/ld+json" data-prerender-ld="${routeKey}">\n${serializeJsonLd(data)}\n    </script>\n    ${PRERENDER_LD_END}`;
   return cleaned.replace(/<\/head>/i, () => `${block}\n  </head>`);
 }
 
