@@ -1,6 +1,6 @@
 {
   "short_name": "MadTransit",
-  "name": "MadTransit",
+  "name": "MadTransit — Madison Metro Bus Tracker",
   "description": "A real-time bus finder app built by a commuter. For commuters. This lightweight app helps those that are riding from the same stops every day.",
   "icons": [
     {
@@ -27,7 +27,7 @@
   ],
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#ffffff",
+  "theme_color": "#1f355a",
   "background_color": "#ffffff",
 
   "screenshots": [

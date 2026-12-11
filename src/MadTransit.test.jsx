@@ -103,7 +103,7 @@ describe('MadTransit App Verification Flows', () => {
     fireEvent.click(screen.getByText('add'));
 
     // Navigate back to ArrivalPage
-    const backButton = screen.getByTestId('ArrowBackIosNewIcon').closest('button');
+    const backButton = screen.getByTestId('ArrowBackIosNewIcon').closest('a, button');
     await act(async () => {
       fireEvent.click(backButton);
     });
@@ -115,5 +115,36 @@ describe('MadTransit App Verification Flows', () => {
     expect(screen.getByText(/7777/)).toBeInTheDocument();
     const stored = JSON.parse(localStorage.getItem('bookmarks'));
     expect(stored.some((b) => b.stop_code === '7777')).toBe(true);
+  });
+
+  test('renders ArrivalPage for /stop/:stopCode with requested stop', async () => {
+    window.history.pushState({}, '', '/stop/1100');
+
+    await act(async () => {
+      render(<MadTransit />);
+    });
+
+    expect(TransitAPI.prototype.getArrivals).toHaveBeenCalledWith('1100');
+    expect(document.title).toBe('Stop #1100 Bus Arrivals — MadTransit');
+  });
+
+  test('renders lazy AboutPage at /about', async () => {
+    window.history.pushState({}, '', '/about');
+
+    await act(async () => {
+      render(<MadTransit />);
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: /about madtransit/i })).toBeInTheDocument();
+  });
+
+  test('renders NotFoundPage for unknown routes', async () => {
+    window.history.pushState({}, '', '/non-existent-route');
+
+    await act(async () => {
+      render(<MadTransit />);
+    });
+
+    expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument();
   });
 });

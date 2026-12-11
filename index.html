@@ -1,26 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NWLE29X95Q"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-NWLE29X95Q');
-    </script>
-
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon image_src" href="/img/apple-touch-icon.png">
-    <meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width"/>
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width" />
+    <meta name="theme-color" content="#1f355a" />
+    <link rel="canonical" href="https://madisonbus.org/" />
+    <title>MadTransit — Real-Time Madison Metro Bus Tracker (Madison, WI)</title>
     <meta
       name="description"
-      content="Madison Metro bus finder"
+      content="Track real-time Madison Metro bus arrivals in Madison, WI. Save favorite stop bookmarks, explore the interactive stop map, and install as a free PWA."
     />
-    <meta name="keywords" content="Metro Transit, City of Madison, Madison Metro, Metro Bus Tracker">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="MadTransit — Real-Time Madison Metro Bus Tracker (Madison, WI)" />
+    <meta
+      property="og:description"
+      content="Track real-time Madison Metro bus arrivals in Madison, WI. Save favorite stop bookmarks, explore the interactive stop map, and install as a free PWA."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://madisonbus.org/" />
+    <meta property="og:image" content="https://madisonbus.org/img/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="MadTransit" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MadTransit — Real-Time Madison Metro Bus Tracker (Madison, WI)" />
+    <meta
+      name="twitter:description"
+      content="Track real-time Madison Metro bus arrivals in Madison, WI. Save favorite stop bookmarks, explore the interactive stop map, and install as a free PWA."
+    />
+    <meta name="twitter:image" content="https://madisonbus.org/img/og-card.png" />
+
     <link rel="manifest" href="/manifest.json" />
-    <title>MadTransit</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "MadTransit",
+            "alternateName": "Madison Metro Bus Finder",
+            "url": "https://madisonbus.org",
+            "description": "Track real-time Madison Metro bus arrivals in Madison, WI. Save favorite stop bookmarks, explore the interactive stop map, and install as a free PWA.",
+            "applicationCategory": "TravelApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "areaServed": {
+              "@type": "City",
+              "name": "Madison, Wisconsin"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "MadTransit",
+            "alternateName": "Madison Metro Bus Finder",
+            "url": "https://madisonbus.org"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

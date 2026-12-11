@@ -4,7 +4,9 @@ import { BrowserRouter, Routes, Route } from 'react-router';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 import ArrivalPage from './ArrivalPage';
+import NotFoundPage from './NotFoundPage';
 const MapPage = lazy(() => import('./MapPage'));
+const AboutPage = lazy(() => import('./AboutPage'));
 import { BookmarkProvider } from './bookmarks';
 
 
@@ -50,7 +52,10 @@ export default function MadTransit() {
           <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<ArrivalPage/>}/>
+              <Route path="/stop/:stopCode" element={<ArrivalPage/>}/>
               <Route path="/map" element={<MapPage/>}/>
+              <Route path="/about" element={<AboutPage/>}/>
+              <Route path="*" element={<NotFoundPage/>}/>
             </Routes>
           </Suspense>
         </BrowserRouter>

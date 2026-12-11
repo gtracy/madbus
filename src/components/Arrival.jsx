@@ -142,6 +142,7 @@ function ArrivalCountdown({ routes, heroIndex }) {
 
                     <Typography
                         variant="h1"
+                        component="p"
                         sx={{
                             ...(isWordStatus ? { fontSize: { xs: '3.25rem', sm: '4.5rem' }, lineHeight: 1.1 } : {}),
                             ...(canceled ? { color: CANCELED_COLOR } : {}),
@@ -320,7 +321,7 @@ function UpcomingArrivals({ routes, heroIndex }) {
                 width: '100%',
             }}
         >
-            <table>
+            <table aria-label="Upcoming bus arrivals">
                 <tbody>
                     {arrivals}
                 </tbody>

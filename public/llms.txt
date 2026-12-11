@@ -1,0 +1,23 @@
+# MadTransit
+
+> MadTransit (https://madisonbus.org) is a fast, free, commuter-built web application for tracking real-time Madison Metro Transit bus arrivals across Madison, Wisconsin (1,684 bus stops).
+
+## Key URLs
+
+- [Home / Stop Bookmarks](https://madisonbus.org/): View saved favorite stops and real-time upcoming bus arrivals.
+- [Interactive Stop Map](https://madisonbus.org/map): Search and browse all 1,684 Madison Metro Transit bus stops on an interactive map.
+- [About MadTransit](https://madisonbus.org/about): Overview of the app, how it works, and project details.
+- [Individual Stop Arrivals](https://madisonbus.org/stop/{stopCode}): Live bus arrival predictions for a specific Madison Metro stop code (e.g., `/stop/1234`).
+- [Bus Stop Directory JSON](https://madisonbus.org/stops.json): Static JSON dataset of Madison Metro Transit bus stops.
+
+## Features
+
+- **Real-time arrivals**: Live bus arrival predictions with automatic 30-second refresh.
+- **Local stop bookmarks**: Save frequently used commuter stops directly in the browser with no account or login required.
+- **Interactive system map**: Find nearby stops and bookmark them from the Madison stop map.
+- **Installable PWA**: Works on mobile and desktop browsers and can be installed as a Progressive Web App.
+- **Free to use**: Completely free, lightweight, and designed for daily Madison Metro commuters.
+
+## Disclaimer
+
+MadTransit is an independent, commuter-built project and is not officially affiliated with, endorsed by, or operated by the City of Madison or Madison Metro Transit.

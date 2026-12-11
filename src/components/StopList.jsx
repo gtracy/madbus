@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Box, Button, List, ListItem, ListItemText} from '@mui/material';
 import { Menu, MenuItem} from '@mui/material';
 import { Typography } from '@mui/material';
@@ -19,7 +19,6 @@ import { gaEvents } from '../analytics';
 
 export default function StopList({activeStopID, handleSelection}) {
     const { bookmarks, setBookmarks } = useBookmarks();
-    const navigate = useNavigate();
 
     const [anchorEl, setAnchorEl] = useState(null);
     const [showDeleteButtons, setShowDeleteButtons] = useState(false);
@@ -29,7 +28,9 @@ export default function StopList({activeStopID, handleSelection}) {
     // Compute active stop ID based on activeStopID prop or default to first bookmark
     const currentActiveStopID = activeStopID || (bookmarks.length > 0 ? bookmarks[0].stop_code : '');
     const selectedIndex = bookmarks.findIndex(bookmark => bookmark.stop_code === currentActiveStopID);
-    const activeIndex = selectedIndex !== -1 ? selectedIndex : 0;
+    const activeBookmark = selectedIndex !== -1 ? bookmarks[selectedIndex] : null;
+    const displayPrimary = activeBookmark ? activeBookmark.stop_code : (currentActiveStopID || '');
+    const displaySecondary = activeBookmark ? activeBookmark.intersection : (currentActiveStopID ? 'Not bookmarked' : '');
 
     const handleClickListItem = (event) => {
         gaEvents.buttonClick("stopList dropdown");
@@ -71,13 +72,12 @@ export default function StopList({activeStopID, handleSelection}) {
         }
     }
     
-    const handleMenuAddClick = (event) => {
+    const handleMenuAddClick = () => {
         gaEvents.buttonClick("stopList add");
 
         blurActiveElement();
         setAnchorEl(null);
         setShowDeleteButtons(false);
-        navigate('/map');
     }
     const handleMenuEditClick = () => {
         if( showDeleteButtons ) gaEvents.buttonClick("stopList edit start");
@@ -98,8 +98,8 @@ export default function StopList({activeStopID, handleSelection}) {
                 <ArrowDropDownIcon fontSize="large"/>
                 <ListItemText
                     slotProps={{ primary: { sx: { lineHeight: '1.5' } } }}                              
-                    primary={bookmarks[activeIndex].stop_code}
-                    secondary={bookmarks[activeIndex].intersection}
+                    primary={displayPrimary}
+                    secondary={displaySecondary}
                 />
             </ListItem>
                 
@@ -114,7 +114,7 @@ export default function StopList({activeStopID, handleSelection}) {
             {bookmarks.map((stop, index) => (
                 <MenuItem
                     key={stop.stop_code}
-                    selected={index === activeIndex}
+                    selected={index === selectedIndex}
                 >
                     {showDeleteButtons && (
                         <Button 
@@ -155,7 +155,7 @@ export default function StopList({activeStopID, handleSelection}) {
             ))}
             <hr/>
             <MenuItem sx={{ padding: '0px 0px 0px 4px', margin: '0px 0px 0px 4px', minHeight: '12px' }}>
-                <Button onClick={handleMenuAddClick}>
+                <Button component={Link} to="/map" onClick={handleMenuAddClick}>
                     <AddBoxRoundedIcon/> 
                     <Typography sx={{ ml: 1 }}>Add</Typography>
                 </Button>

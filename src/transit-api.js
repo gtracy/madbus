@@ -142,7 +142,7 @@ export default class TransitAPI {
             return this.stop_details;
         } else {
             try {
-                const response = await fetch('stops.json');
+                const response = await fetch('/stops.json');
     
                 if (!response.ok) {
                     console.log('ERROR: unable to load stop data');
