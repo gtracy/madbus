@@ -217,11 +217,9 @@ describe('ArrivalPage Integration', () => {
 
     expect(mockGetArrivals).toHaveBeenCalledTimes(1);
 
-    for (let i = 0; i < 101; i++) {
-      await act(async () => {
-        vi.advanceTimersByTime(1000);
-      });
-    }
+    await act(async () => {
+      vi.advanceTimersByTime(30000);
+    });
 
     expect(mockGetArrivals).toHaveBeenCalledTimes(2);
     expect(mockGetArrivals).toHaveBeenLastCalledWith('2389');

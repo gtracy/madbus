@@ -28,3 +28,20 @@ Your app is ready to be deployed!
 
 ## Deployment
 For the live project, the build pipeline is baked into AWS Amplify but anything is possible.
+
+### Environment Variables
+Set the following environment variable in AWS Amplify (and in `.env.local` for local development):
+
+- `REACT_APP_TRANSIT_API_KEY` — Madison Metro BusTime v3 API key.
+
+### AWS Amplify Hosting Reverse-Proxy Rewrite Rule
+Arrivals are fetched from Madison Metro's native BusTime v3 API via the same-origin path `/bustime/api/v3/getpredictions` (proxied locally by Vite's dev server in `vite.config.js`).
+
+In **AWS Amplify Console → Hosting → Rewrites and redirects**, add the following `200 (Rewrite)` rule **above** the SPA `/index.html` fallback rule:
+
+| Source address | Target address | Type |
+| --- | --- | --- |
+| `/bustime/<*>` | `https://metromap.cityofmadison.com/bustime/<*>` | `200 (Rewrite)` |
+
+> **Important:** The `/bustime/<*>` rewrite rule must appear above any catch-all SPA rewrite (such as `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>` → `/index.html`), otherwise API requests will be rewritten to `index.html`.
+

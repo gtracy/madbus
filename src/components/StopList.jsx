@@ -37,15 +37,23 @@ export default function StopList({activeStopID, handleSelection}) {
         setAnchorEl(event.currentTarget);
     };
 
+    const blurActiveElement = () => {
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+    };
+
     const handleMenuItemClick = (event, index) => {
         gaEvents.buttonClick("stopList picker");
 
+        blurActiveElement();
         setAnchorEl(null);
         setShowDeleteButtons(false);
         handleSelection(bookmarks[index].stop_code)
     };
 
     const handleClose = () => {
+        blurActiveElement();
         setAnchorEl(null);
         setShowDeleteButtons(false);
     };
@@ -66,6 +74,10 @@ export default function StopList({activeStopID, handleSelection}) {
     
     const handleMenuAddClick = () => {
         gaEvents.buttonClick("stopList add");
+
+        blurActiveElement();
+        setAnchorEl(null);
+        setShowDeleteButtons(false);
     }
     const handleMenuEditClick = () => {
         if( showDeleteButtons ) gaEvents.buttonClick("stopList edit start");
@@ -96,6 +108,8 @@ export default function StopList({activeStopID, handleSelection}) {
             anchorEl={anchorEl}
             open={open}
             onClose={handleClose}
+            disableEnforceFocus
+            disableRestoreFocus
         >
             {bookmarks.map((stop, index) => (
                 <MenuItem

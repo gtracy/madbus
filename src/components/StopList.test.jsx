@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import ReactGA from 'react-ga4';
 import StopList from './StopList';
@@ -191,5 +192,52 @@ describe('StopList Component', () => {
     expect(handleSelectionMock).toHaveBeenCalledWith('2389');
     const stored = JSON.parse(localStorage.getItem('bookmarks'));
     expect(stored).toHaveLength(3);
+  });
+
+  test('never sets aria-hidden="true" on an ancestor of the focused element when selecting a stop', async () => {
+    const user = userEvent.setup();
+    const violations = [];
+    const origSetAttribute = Element.prototype.setAttribute;
+    const setAttrSpy = vi.spyOn(Element.prototype, 'setAttribute').mockImplementation(function (name, value) {
+      if (
+        name === 'aria-hidden' &&
+        String(value) === 'true' &&
+        document.activeElement &&
+        document.activeElement !== document.body &&
+        this.contains(document.activeElement)
+      ) {
+        violations.push({
+          ancestor: this.className || this.tagName,
+          focused: `${document.activeElement.tagName}.${document.activeElement.className}`,
+        });
+      }
+      return origSetAttribute.call(this, name, value);
+    });
+
+    try {
+      render(
+        <MemoryRouter>
+          <BookmarkProvider>
+            <StopList activeStopID="2389" handleSelection={vi.fn()} />
+          </BookmarkProvider>
+        </MemoryRouter>
+      );
+
+      // 1. Open the dropdown and select another stop using real pointer/focus semantics
+      await user.click(screen.getByText('2389'));
+      await user.click(screen.getByText(/1100/));
+
+      // 2. Re-open and close via Escape key
+      await user.click(screen.getByText('2389'));
+      await user.keyboard('{Escape}');
+
+      // 3. Re-open and click Add
+      await user.click(screen.getByText('2389'));
+      await user.click(screen.getByText('Add'));
+
+      expect(violations).toEqual([]);
+    } finally {
+      setAttrSpy.mockRestore();
+    }
   });
 });

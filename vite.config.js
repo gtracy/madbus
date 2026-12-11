@@ -47,6 +47,14 @@ export default defineConfig(({ mode }) => {
       react(),
       notFoundForMissingWellKnownAndJson(),
     ],
+    server: {
+      proxy: {
+        '/bustime': {
+          target: 'https://metromap.cityofmadison.com',
+          changeOrigin: true,
+        },
+      },
+    },
     build: {
       outDir: 'build',
       emptyOutDir: true,

@@ -149,4 +149,113 @@ describe('Arrival Component', () => {
     });
     expect(mockGetArrivals).toHaveBeenCalledTimes(3);
   });
+
+  test('renders "delayed" in hero when minutes is null and delayed is true, and shows Delayed cue for numeric delayed arrivals', async () => {
+    mockGetArrivals.mockResolvedValue([
+      { routeID: 'A', minutes: null, destination: 'SUN PRAIRIE', arrivalTime: '2:25 PM', delayed: true, vehicleID: '1001' },
+      { routeID: 'B', minutes: 9, destination: 'FITCHBURG', arrivalTime: '2:34 PM', delayed: true, vehicleID: '1002' },
+    ]);
+
+    let rerender;
+    await act(async () => {
+      ({ rerender } = render(<Arrival activeStopID="2389" refresh={false} />));
+    });
+
+    expect(screen.getByText('delayed')).toBeInTheDocument();
+    expect(screen.queryByText('no routes coming at this stop currently')).not.toBeInTheDocument();
+    expect(screen.getByText('Delayed')).toBeInTheDocument();
+    expect(screen.getByText('9 min')).toBeInTheDocument();
+
+    mockGetArrivals.mockResolvedValue([
+      { routeID: 'A', minutes: 7, destination: 'SUN PRAIRIE', arrivalTime: '2:32 PM', delayed: true, vehicleID: '1001' },
+      { routeID: 'B', minutes: null, destination: 'FITCHBURG', arrivalTime: '2:40 PM', delayed: true, vehicleID: '1002' },
+    ]);
+
+    await act(async () => {
+      rerender(<Arrival activeStopID="2389" refresh={true} />);
+    });
+
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.getByText('minutes')).toBeInTheDocument();
+    expect(screen.getByText('Delayed')).toBeInTheDocument();
+    expect(screen.getByText('delayed')).toBeInTheDocument();
+  });
+
+  test('promotes first non-canceled arrival to hero and shows canceled trip in upcoming rows', async () => {
+    mockGetArrivals.mockResolvedValue([
+      { routeID: 'C', minutes: 3, destination: 'CAPITOL SQUARE', arrivalTime: '2:18 PM', dynamicAction: 1, vehicleID: '2001' },
+      { routeID: 'D', minutes: 6, destination: 'WEST TOWNE', arrivalTime: '2:21 PM', dynamicAction: 0, vehicleID: '2002' },
+    ]);
+
+    await act(async () => {
+      render(<Arrival activeStopID="2389" refresh={false} />);
+    });
+
+    // Hero shows promoted Route D (6 minutes)
+    expect(screen.getByText('6')).toBeInTheDocument();
+    expect(screen.getByText('minutes')).toBeInTheDocument();
+    expect(screen.getByText(/Route D/)).toBeInTheDocument();
+
+    // Canceled Route C appears muted in upcoming rows with "Canceled"
+    expect(screen.getByText('Canceled')).toBeInTheDocument();
+    expect(screen.getByText('Capitol Square')).toHaveStyle({ textDecoration: 'line-through' });
+  });
+
+  test('renders "canceled" in hero when all arrivals are canceled', async () => {
+    mockGetArrivals.mockResolvedValue([
+      { routeID: 'E', minutes: 4, destination: 'EAST TOWNE', arrivalTime: '2:19 PM', dynamicAction: 18, vehicleID: '3001' },
+    ]);
+
+    await act(async () => {
+      render(<Arrival activeStopID="2389" refresh={false} />);
+    });
+
+    expect(screen.getByText('canceled')).toBeInTheDocument();
+    expect(screen.queryByText('no routes coming at this stop currently')).not.toBeInTheDocument();
+  });
+
+  test('renders drop-off-only (dyn: 4 / flagstop: 2) and FULL bus indicators only when present', async () => {
+    mockGetArrivals.mockResolvedValue([
+      {
+        routeID: 'A',
+        minutes: 4,
+        destination: 'JUNCTION',
+        arrivalTime: '2:19 PM',
+        dynamicAction: 4,
+        passengerLoad: 'FULL',
+        vehicleID: '4001',
+      },
+      {
+        routeID: 'B',
+        minutes: 10,
+        destination: 'EAST TOWNE',
+        arrivalTime: '2:25 PM',
+        flagstop: 2,
+        passengerLoad: 'HALF_EMPTY',
+        vehicleID: '4002',
+      },
+    ]);
+
+    await act(async () => {
+      render(<Arrival activeStopID="2389" refresh={false} />);
+    });
+
+    expect(screen.getAllByText('Drop-off only')).toHaveLength(2);
+    expect(screen.getAllByText('Bus full')).toHaveLength(1);
+  });
+
+  test('renders "here!" for 0-minute upcoming rows and avoids duplicate key warnings for matching route/minute rows', async () => {
+    mockGetArrivals.mockResolvedValue([
+      { routeID: 'A', minutes: 0, destination: 'SUN PRAIRIE', arrivalTime: '2:15 PM', vehicleID: '5001' },
+      { routeID: 'B', minutes: 0, destination: 'EAST TOWNE', arrivalTime: '2:15 PM', vehicleID: '5002' },
+      { routeID: 'B', minutes: 0, destination: 'EAST TOWNE', arrivalTime: '2:15 PM', vehicleID: '5003' },
+    ]);
+
+    await act(async () => {
+      render(<Arrival activeStopID="2389" refresh={false} />);
+    });
+
+    expect(screen.getAllByText('here!')).toHaveLength(3);
+    expect(console.error).not.toHaveBeenCalled();
+  });
 });
