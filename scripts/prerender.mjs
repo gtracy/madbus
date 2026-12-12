@@ -95,8 +95,8 @@ function upsertPrerenderJsonLd(html, routeKey, data, { skipIfAnyLdExists = false
   return cleaned.replace(/<\/head>/i, () => `${block}\n  </head>`);
 }
 
-function replaceNoscript(html, message) {
-  const tag = `<noscript>${escapeHtml(message)}</noscript>`;
+function replaceNoscript(html, innerHtml) {
+  const tag = `<noscript>${innerHtml}</noscript>`;
   if (/<noscript\b[^>]*>[\s\S]*?<\/noscript>/i.test(html)) {
     return html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/i, () => tag);
   }
@@ -166,76 +166,35 @@ function buildFaqEntries(stopCountFormatted) {
   ];
 }
 
-function buildHomeHtml(stopCountFormatted) {
+function buildHomeHtml() {
   return `
-<div style="${SHELL_STYLES.wrapper}">
-  <header style="${SHELL_STYLES.header}">
-    <a href="/" style="${SHELL_STYLES.brand}">MadTransit</a>
-    <nav aria-label="Primary navigation" style="${SHELL_STYLES.nav}">
-      <a href="/map" style="${SHELL_STYLES.navLink}">Stop Map</a>
-      <a href="/about" style="${SHELL_STYLES.navLink}">About &amp; FAQ</a>
-    </nav>
-  </header>
-  <main style="${SHELL_STYLES.main}">
-    <h1>MadTransit — Real-Time Madison Metro Bus Arrivals</h1>
-    <p>Check live Madison Metro Transit bus arrival times in Madison, Wisconsin. Track upcoming buses across all ${escapeHtml(stopCountFormatted)} stops with 30-second auto-refresh, local stop bookmarks, and an interactive stop map.</p>
-    <p>
-      <a href="/map" style="${SHELL_STYLES.ctaLink}">Explore the Bus Stop Map</a>
-      <a href="/about" style="${SHELL_STYLES.secondaryLink}">About MadTransit &amp; FAQ</a>
-    </p>
-    <section aria-labelledby="features-heading">
-      <h2 id="features-heading">Built for Madison Commuters</h2>
-      <ul>
-        <li>Real-time Madison Metro Transit arrival countdowns refreshed every 30 seconds.</li>
-        <li>Interactive map of all ${escapeHtml(stopCountFormatted)} Madison Metro bus stops to find and bookmark your daily stops.</li>
-        <li>Local browser bookmarks with no account required — completely free and installable as a PWA on iOS and Android.</li>
-      </ul>
-    </section>
-  </main>
-  <footer style="${SHELL_STYLES.footer}">
-    <span>MadTransit — Unofficial commuter-built Madison Metro bus tracker</span>
-    <nav aria-label="Footer navigation" style="${SHELL_STYLES.nav}">
-      <a href="/map" style="${SHELL_STYLES.navLink}">Stop Map</a>
-      <a href="/about" style="${SHELL_STYLES.navLink}">About</a>
-    </nav>
+<div style="display:flex;flex-direction:column;min-height:100vh;background-color:#ffffff;font-family:'source-sans-pro','Source Sans Pro','Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <header style="position:fixed;top:0;left:0;right:0;height:64px;background-color:#1f355a;"></header>
+  <main style="flex-grow:1;padding-top:70px;background-color:#ffffff;color:#212121;"></main>
+  <footer style="position:fixed;bottom:0;left:0;right:0;height:48px;background-color:#1f355a;color:#f0ebd8;display:flex;align-items:center;padding:0 8px;font-size:0.875rem;gap:12px;">
+    <span><a href="mailto:feedback@madisonbus.org?subject=MadTransit%20feedback" style="color:#f0ebd8;">feedback</a> &#x1F64F;</span>
+    <a href="/about" style="color:#f0ebd8;">about</a>
   </footer>
 </div>`.trim();
 }
 
-function buildMapHtml(stopCountFormatted) {
+function buildHomeNoscript(stopCountFormatted) {
+  return `<section style="max-width:760px;margin:80px auto;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#212121;"><h1>MadTransit — Real-Time Madison Metro Bus Arrivals</h1><p>Check live Madison Metro Transit bus arrival times in Madison, Wisconsin across all ${escapeHtml(stopCountFormatted)} stops with 30-second auto-refresh, local stop bookmarks, and an interactive stop map. JavaScript is required to load live arrival predictions.</p><p><a href="/map" style="color:#1f355a;">Explore the Bus Stop Map</a> · <a href="/about" style="color:#1f355a;">About MadTransit &amp; FAQ</a></p></section>`;
+}
+
+function buildMapHtml() {
   return `
-<div style="${SHELL_STYLES.wrapper}">
-  <header style="${SHELL_STYLES.header}">
-    <a href="/" style="${SHELL_STYLES.brand}">MadTransit</a>
-    <nav aria-label="Primary navigation" style="${SHELL_STYLES.nav}">
-      <a href="/" style="${SHELL_STYLES.navLink}">Live Arrivals</a>
-      <a href="/about" style="${SHELL_STYLES.navLink}">About &amp; FAQ</a>
-    </nav>
+<div style="display:flex;flex-direction:column;min-height:100vh;background-color:#ffffff;font-family:'source-sans-pro','Source Sans Pro','Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <header style="height:56px;background-color:#1f355a;color:#f0ebd8;display:flex;align-items:center;padding:0 16px;gap:8px;">
+    <a href="/" aria-label="Back to bus arrivals" style="color:#BDF7C1;text-decoration:none;font-size:1.25rem;padding:8px;">&#x2039;</a>
+    <h1 style="margin:0;font-size:1.1rem;font-weight:600;color:#f0ebd8;">Madison Metro Bus Stop Map</h1>
   </header>
-  <main style="${SHELL_STYLES.main}">
-    <h1>Madison Metro Bus Stop Map</h1>
-    <p>Browse all ${escapeHtml(stopCountFormatted)} Madison Metro Transit bus stops across Madison, Wisconsin on an interactive map. Select any stop marker to see its intersection and stop number, bookmark it for quick daily access, or open its live bus arrivals.</p>
-    <p>
-      <a href="/" style="${SHELL_STYLES.ctaLink}">Back to Bus Arrivals</a>
-      <a href="/about" style="${SHELL_STYLES.secondaryLink}">About MadTransit &amp; FAQ</a>
-    </p>
-    <section aria-labelledby="map-how-heading">
-      <h2 id="map-how-heading">How to Use the Stop Map</h2>
-      <ul>
-        <li>Pan and zoom around Madison, WI to locate nearby Madison Metro Transit bus stops.</li>
-        <li>Tap a stop marker to inspect the intersection name, direction, and 4-digit stop code.</li>
-        <li>Bookmark your regular stops locally in your browser or jump directly to real-time arrivals.</li>
-      </ul>
-    </section>
-  </main>
-  <footer style="${SHELL_STYLES.footer}">
-    <span>MadTransit — Madison Metro Transit Stop Map (${escapeHtml(stopCountFormatted)} stops)</span>
-    <nav aria-label="Footer navigation" style="${SHELL_STYLES.nav}">
-      <a href="/" style="${SHELL_STYLES.navLink}">Arrivals</a>
-      <a href="/about" style="${SHELL_STYLES.navLink}">About</a>
-    </nav>
-  </footer>
+  <main style="flex-grow:1;background-color:#ffffff;"></main>
 </div>`.trim();
+}
+
+function buildMapNoscript(stopCountFormatted) {
+  return `<section style="max-width:760px;margin:24px auto;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#212121;"><p>Browse all ${escapeHtml(stopCountFormatted)} Madison Metro Transit bus stops across Madison, Wisconsin on an interactive map. JavaScript is required to display the map.</p><p><a href="/" style="color:#1f355a;">Back to Bus Arrivals</a> · <a href="/about" style="color:#1f355a;">About MadTransit &amp; FAQ</a></p></section>`;
 }
 
 function buildAboutHtml(stopCountFormatted, faqEntries) {
@@ -319,8 +278,7 @@ function main() {
       title: 'MadTransit — Real-Time Madison Metro Bus Tracker (Madison, WI)',
       description: `Real-time Madison Metro Transit bus arrivals in Madison, WI. Track upcoming buses across ${stopCountFormatted} stops, bookmark daily stops, and install as a PWA.`,
       canonical: `${SITE_URL}/`,
-      noscript:
-        'JavaScript is required to load live Madison Metro Transit bus arrival times and the interactive stop map. Enable JavaScript to use MadTransit.',
+      noscript: buildHomeNoscript(stopCountFormatted),
       skipJsonLdIfExists: true,
       jsonLd: {
         '@context': 'https://schema.org',
@@ -341,7 +299,7 @@ function main() {
           name: 'Madison, Wisconsin',
         },
       },
-      rootHtml: buildHomeHtml(stopCountFormatted),
+      rootHtml: buildHomeHtml(),
     },
     {
       key: 'map',
@@ -349,8 +307,7 @@ function main() {
       title: 'Madison Metro Bus Stop Map — MadTransit',
       description: `Explore all ${stopCountFormatted} Madison Metro Transit bus stops on an interactive map and bookmark your daily stops in MadTransit.`,
       canonical: `${SITE_URL}/map`,
-      noscript:
-        'JavaScript is required to display the interactive Madison Metro Transit bus stop map. Enable JavaScript to browse stops on MadTransit.',
+      noscript: buildMapNoscript(stopCountFormatted),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -363,7 +320,7 @@ function main() {
           url: `${SITE_URL}/`,
         },
       },
-      rootHtml: buildMapHtml(stopCountFormatted),
+      rootHtml: buildMapHtml(),
     },
     {
       key: 'about',
@@ -371,8 +328,9 @@ function main() {
       title: 'About MadTransit — Madison Metro Bus Tracker FAQ',
       description: `Learn how MadTransit tracks real-time Madison Metro Transit bus arrivals across ${stopCountFormatted} stops in Madison, WI, with local bookmarks and PWA support.`,
       canonical: `${SITE_URL}/about`,
-      noscript:
-        'JavaScript is required for live Madison Metro bus arrivals and the interactive map, while this About & FAQ page remains readable without JavaScript.',
+      noscript: escapeHtml(
+        'JavaScript is required for live Madison Metro bus arrivals and the interactive map, while this About & FAQ page remains readable without JavaScript.'
+      ),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
