@@ -77,7 +77,7 @@ describe('ArrivalPage Integration', () => {
       'href',
       'mailto:feedback@madisonbus.org?subject=MadTransit feedback'
     );
-    expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute('href', '/about/');
 
     // Open StopList and select '1100'
     fireEvent.click(screen.getByText('2389'));
@@ -138,10 +138,7 @@ describe('ArrivalPage Integration', () => {
       'content',
       'noindex, follow'
     );
-    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      'https://madisonbus.org/stop/4567'
-    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
   });
 
   test('navigates to / and updates metadata when switching stops from /stop/:stopCode', async () => {

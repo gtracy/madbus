@@ -43,7 +43,7 @@ describe('MapPage', () => {
       'Explore all 1,684 Madison Metro Transit bus stops on an interactive map and bookmark your daily stops in MadTransit.'
     );
     const canonical = document.querySelector('link[rel="canonical"]');
-    expect(canonical).toHaveAttribute('href', 'https://madisonbus.org/map');
+    expect(canonical).toHaveAttribute('href', 'https://madisonbus.org/map/');
   });
 
   test('renders accessible back link to "/" and tracks click event', () => {

@@ -84,9 +84,9 @@ describe('StopList Component', () => {
     // Open dropdown
     fireEvent.click(screen.getByText('2389'));
 
-    // Verify Add is a real <a href="/map"> link and fires analytics on click
+    // Verify Add is a real <a href="/map/"> link and fires analytics on click
     const addLink = screen.getByRole('link', { name: /add/i });
-    expect(addLink).toHaveAttribute('href', '/map');
+    expect(addLink).toHaveAttribute('href', '/map/');
     fireEvent.click(addLink);
 
     expect(ReactGA.event).toHaveBeenCalledWith({

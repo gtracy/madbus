@@ -37,11 +37,17 @@ Set the following environment variable in AWS Amplify (and in `.env.local` for l
 ### AWS Amplify Hosting Reverse-Proxy Rewrite Rule
 Arrivals are fetched from Madison Metro's native BusTime v3 API via the same-origin path `/bustime/api/v3/getpredictions` (proxied locally by Vite's dev server in `vite.config.js`).
 
-In **AWS Amplify Console → Hosting → Rewrites and redirects**, add the following `200 (Rewrite)` rule **above** the SPA `/index.html` fallback rule:
+In **AWS Amplify Console → Hosting → Rewrites and redirects**, add the following `200 (Rewrite)` rules **above** the SPA `/index.html` fallback rule:
 
 | Source address | Target address | Type |
 | --- | --- | --- |
 | `/bustime/<*>` | `https://metromap.cityofmadison.com/bustime/<*>` | `200 (Rewrite)` |
+| `/stop/<*>` | `/stop/index.html` | `200 (Rewrite)` |
 
-> **Important:** The `/bustime/<*>` rewrite rule must appear above any catch-all SPA rewrite (such as `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>` → `/index.html`), otherwise API requests will be rewritten to `index.html`.
+> **Important:** These rewrite rules must appear above any catch-all SPA rewrite (such as `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>` → `/index.html`), otherwise API requests will be rewritten to `index.html`.
+
+The `/stop/<*>` rule serves the prerendered stop-page shell (`build/stop/index.html`), which has a static `noindex` and no canonical tag. Without it, stop pages get the home page's canonical in their raw HTML, and Google reports them as "Alternate page with proper canonical tag". A client-side fallback in `index.html` partly covers for a missing rule, but the static shell is the reliable fix.
+
+### URL convention
+Prerendered pages are served from `build/<page>/index.html`, and Amplify 301-redirects `/map` → `/map/`. Canonical URLs, the sitemap, and internal links therefore all use the trailing-slash form (`/map/`, `/about/`). Keep them consistent: a canonical tag that points at a URL which redirects back to the page itself stops Google from indexing either version.
 

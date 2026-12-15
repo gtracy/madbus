@@ -5,8 +5,8 @@
 ## Key URLs
 
 - [Home / Stop Bookmarks](https://madisonbus.org/): View saved favorite stops and real-time upcoming bus arrivals.
-- [Interactive Stop Map](https://madisonbus.org/map): Search and browse all 1,684 Madison Metro Transit bus stops on an interactive map.
-- [About MadTransit](https://madisonbus.org/about): Overview of the app, how it works, and project details.
+- [Interactive Stop Map](https://madisonbus.org/map/): Search and browse all 1,684 Madison Metro Transit bus stops on an interactive map.
+- [About MadTransit](https://madisonbus.org/about/): Overview of the app, how it works, and project details.
 - [Individual Stop Arrivals](https://madisonbus.org/stop/{stopCode}): Live bus arrival predictions for a specific Madison Metro stop code (e.g., `/stop/1234`).
 - [Bus Stop Directory JSON](https://madisonbus.org/stops.json): Static JSON dataset of Madison Metro Transit bus stops.
 

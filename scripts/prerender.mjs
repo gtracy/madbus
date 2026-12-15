@@ -62,6 +62,24 @@ function upsertCanonical(html, url) {
   return html.replace(/<\/head>/i, () => `    ${tag}\n  </head>`);
 }
 
+function removeTagLines(html, pattern) {
+  // Drop the whole line (including indentation) so the output stays tidy.
+  const linePattern = new RegExp(`^[ \\t]*${pattern.source}[ \\t]*\\r?\\n?`, 'gim');
+  return html.replace(linePattern, '').replace(new RegExp(pattern.source, 'gi'), '');
+}
+
+function removeCanonical(html) {
+  return removeTagLines(html, /<link\b[^>]*\brel=["']canonical["'][^>]*>/);
+}
+
+function removeMeta(html, attrName, attrValue) {
+  const escapedAttrValue = attrValue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return removeTagLines(
+    html,
+    new RegExp(`<meta\\b[^>]*\\b${attrName}=["']${escapedAttrValue}["'][^>]*>`)
+  );
+}
+
 const PRERENDER_LD_START = '<!--prerender-ld-start-->';
 const PRERENDER_LD_END = '<!--prerender-ld-end-->';
 
@@ -173,13 +191,13 @@ function buildHomeHtml() {
   <main style="flex-grow:1;padding-top:70px;background-color:#ffffff;color:#212121;"></main>
   <footer style="position:fixed;bottom:0;left:0;right:0;height:48px;background-color:#1f355a;color:#f0ebd8;display:flex;align-items:center;padding:0 8px;font-size:0.875rem;gap:12px;">
     <span><a href="mailto:feedback@madisonbus.org?subject=MadTransit%20feedback" style="color:#f0ebd8;">feedback</a> &#x1F64F;</span>
-    <a href="/about" style="color:#f0ebd8;">about</a>
+    <a href="/about/" style="color:#f0ebd8;">about</a>
   </footer>
 </div>`.trim();
 }
 
 function buildHomeNoscript(stopCountFormatted) {
-  return `<section style="max-width:760px;margin:80px auto;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#212121;"><h1>MadTransit — Real-Time Madison Metro Bus Arrivals</h1><p>Check live Madison Metro Transit bus arrival times in Madison, Wisconsin across all ${escapeHtml(stopCountFormatted)} stops with 30-second auto-refresh, local stop bookmarks, and an interactive stop map. JavaScript is required to load live arrival predictions.</p><p><a href="/map" style="color:#1f355a;">Explore the Bus Stop Map</a> · <a href="/about" style="color:#1f355a;">About MadTransit &amp; FAQ</a></p></section>`;
+  return `<section style="max-width:760px;margin:80px auto;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#212121;"><h1>MadTransit — Real-Time Madison Metro Bus Arrivals</h1><p>Check live Madison Metro Transit bus arrival times in Madison, Wisconsin across all ${escapeHtml(stopCountFormatted)} stops with 30-second auto-refresh, local stop bookmarks, and an interactive stop map. JavaScript is required to load live arrival predictions.</p><p><a href="/map/" style="color:#1f355a;">Explore the Bus Stop Map</a> · <a href="/about/" style="color:#1f355a;">About MadTransit &amp; FAQ</a></p></section>`;
 }
 
 function buildMapHtml() {
@@ -194,7 +212,7 @@ function buildMapHtml() {
 }
 
 function buildMapNoscript(stopCountFormatted) {
-  return `<section style="max-width:760px;margin:24px auto;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#212121;"><p>Browse all ${escapeHtml(stopCountFormatted)} Madison Metro Transit bus stops across Madison, Wisconsin on an interactive map. JavaScript is required to display the map.</p><p><a href="/" style="color:#1f355a;">Back to Bus Arrivals</a> · <a href="/about" style="color:#1f355a;">About MadTransit &amp; FAQ</a></p></section>`;
+  return `<section style="max-width:760px;margin:24px auto;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#212121;"><p>Browse all ${escapeHtml(stopCountFormatted)} Madison Metro Transit bus stops across Madison, Wisconsin on an interactive map. JavaScript is required to display the map.</p><p><a href="/" style="color:#1f355a;">Back to Bus Arrivals</a> · <a href="/about/" style="color:#1f355a;">About MadTransit &amp; FAQ</a></p></section>`;
 }
 
 function buildAboutHtml(stopCountFormatted, faqEntries) {
@@ -214,7 +232,7 @@ function buildAboutHtml(stopCountFormatted, faqEntries) {
     <a href="/" style="${SHELL_STYLES.brand}">MadTransit</a>
     <nav aria-label="Primary navigation" style="${SHELL_STYLES.nav}">
       <a href="/" style="${SHELL_STYLES.navLink}">Live Arrivals</a>
-      <a href="/map" style="${SHELL_STYLES.navLink}">Stop Map</a>
+      <a href="/map/" style="${SHELL_STYLES.navLink}">Stop Map</a>
     </nav>
   </header>
   <main style="${SHELL_STYLES.mainLight}">
@@ -227,7 +245,7 @@ ${faqItemsHtml}
       </section>
       <p style="margin-top:32px;">
         <a href="/" style="color:#1f355a;font-weight:600;margin-right:16px;">View Live Bus Arrivals</a>
-        <a href="/map" style="color:#1f355a;font-weight:600;">Open the Madison Metro Stop Map</a>
+        <a href="/map/" style="color:#1f355a;font-weight:600;">Open the Madison Metro Stop Map</a>
       </p>
     </div>
   </main>
@@ -235,7 +253,7 @@ ${faqItemsHtml}
     <span>MadTransit — Independent commuter-built Madison Metro bus tracker</span>
     <nav aria-label="Footer navigation" style="${SHELL_STYLES.nav}">
       <a href="/" style="${SHELL_STYLES.navLink}">Arrivals</a>
-      <a href="/map" style="${SHELL_STYLES.navLink}">Stop Map</a>
+      <a href="/map/" style="${SHELL_STYLES.navLink}">Stop Map</a>
     </nav>
   </footer>
 </div>`.trim();
@@ -245,10 +263,20 @@ function renderRoute(baseHtml, route) {
   let html = baseHtml;
   html = upsertTitle(html, route.title);
   html = upsertMeta(html, 'name', 'description', route.description);
-  html = upsertCanonical(html, route.canonical);
+  if (route.canonical) {
+    html = upsertCanonical(html, route.canonical);
+    html = upsertMeta(html, 'property', 'og:url', route.canonical);
+  } else {
+    // Noindex shells must not point a canonical at another page — Google
+    // reports those as "Alternate page with proper canonical tag".
+    html = removeCanonical(html);
+    html = removeMeta(html, 'property', 'og:url');
+  }
+  if (route.robots) {
+    html = upsertMeta(html, 'name', 'robots', route.robots);
+  }
   html = upsertMeta(html, 'property', 'og:title', route.title);
   html = upsertMeta(html, 'property', 'og:description', route.description);
-  html = upsertMeta(html, 'property', 'og:url', route.canonical);
   html = upsertMeta(html, 'name', 'twitter:title', route.title);
   html = upsertMeta(html, 'name', 'twitter:description', route.description);
 
@@ -306,13 +334,13 @@ function main() {
       outputPath: resolve(BUILD_DIR, 'map', 'index.html'),
       title: 'Madison Metro Bus Stop Map — MadTransit',
       description: `Explore all ${stopCountFormatted} Madison Metro Transit bus stops on an interactive map and bookmark your daily stops in MadTransit.`,
-      canonical: `${SITE_URL}/map`,
+      canonical: `${SITE_URL}/map/`,
       noscript: buildMapNoscript(stopCountFormatted),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         name: 'Madison Metro Bus Stop Map — MadTransit',
-        url: `${SITE_URL}/map`,
+        url: `${SITE_URL}/map/`,
         description: `Interactive map of all ${stopCountFormatted} Madison Metro Transit bus stops in Madison, Wisconsin.`,
         isPartOf: {
           '@type': 'WebSite',
@@ -327,7 +355,7 @@ function main() {
       outputPath: resolve(BUILD_DIR, 'about', 'index.html'),
       title: 'About MadTransit — Madison Metro Bus Tracker FAQ',
       description: `Learn how MadTransit tracks real-time Madison Metro Transit bus arrivals across ${stopCountFormatted} stops in Madison, WI, with local bookmarks and PWA support.`,
-      canonical: `${SITE_URL}/about`,
+      canonical: `${SITE_URL}/about/`,
       noscript: escapeHtml(
         'JavaScript is required for live Madison Metro bus arrivals and the interactive map, while this About & FAQ page remains readable without JavaScript.'
       ),
@@ -335,7 +363,7 @@ function main() {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         name: 'About MadTransit — Madison Metro Bus Tracker FAQ',
-        url: `${SITE_URL}/about`,
+        url: `${SITE_URL}/about/`,
         mainEntity: faqEntries.map((item) => ({
           '@type': 'Question',
           name: item.question,
@@ -346,6 +374,20 @@ function main() {
         })),
       },
       rootHtml: buildAboutHtml(stopCountFormatted, faqEntries),
+    },
+    {
+      // Shell for /stop/:stopCode. Served via the Amplify rewrite
+      // `/stop/<*>` -> `/stop/index.html` (200). Stop pages are intentionally
+      // excluded from the index, so this shell has a static noindex and no
+      // canonical (which previously pointed at the home page).
+      key: 'stop',
+      outputPath: resolve(BUILD_DIR, 'stop', 'index.html'),
+      title: 'Madison Metro Stop Arrivals — MadTransit',
+      description: 'Real-time Madison Metro bus arrival times for a single stop in Madison, WI.',
+      canonical: null,
+      robots: 'noindex, follow',
+      noscript: buildHomeNoscript(stopCountFormatted),
+      rootHtml: buildHomeHtml(),
     },
   ];
 

@@ -19,7 +19,7 @@ export default function MapPage() {
                 name="description"
                 content="Explore all 1,684 Madison Metro Transit bus stops on an interactive map and bookmark your daily stops in MadTransit."
             />
-            <link rel="canonical" href="https://madisonbus.org/map" />
+            <link rel="canonical" href="https://madisonbus.org/map/" />
 
             <Box sx={{ flexGrow: 1 }}>
                 <AppBar
