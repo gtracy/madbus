@@ -155,7 +155,7 @@ export default function StopList({activeStopID, handleSelection}) {
             ))}
             <hr/>
             <MenuItem sx={{ padding: '0px 0px 0px 4px', margin: '0px 0px 0px 4px', minHeight: '12px' }}>
-                <Button component={Link} to="/map" onClick={handleMenuAddClick}>
+                <Button component={Link} to="/map/" onClick={handleMenuAddClick}>
                     <AddBoxRoundedIcon/> 
                     <Typography sx={{ ml: 1 }}>Add</Typography>
                 </Button>

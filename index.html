@@ -69,6 +69,23 @@
         ]
       }
     </script>
+    <script>
+      // Safety net: if /stop/* is served by the generic SPA fallback (this
+      // file), drop the home-page canonical and mark the page noindex.
+      // Stop pages are intentionally not indexed.
+      (function () {
+        if (!/^\/stop\//.test(location.pathname)) return;
+        document.querySelectorAll('link[rel="canonical"], meta[property="og:url"]').forEach(function (el) {
+          el.parentNode.removeChild(el);
+        });
+        if (!document.querySelector('meta[name="robots"]')) {
+          var m = document.createElement('meta');
+          m.name = 'robots';
+          m.content = 'noindex, follow';
+          document.head.appendChild(m);
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

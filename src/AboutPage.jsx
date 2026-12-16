@@ -52,7 +52,7 @@ export default function AboutPage() {
                 name="description"
                 content="Learn about MadTransit, a minimalist real-time Madison Metro bus arrival tracker for Madison, WI. Browse 1,684 stops, bookmark favorites, install as a PWA, and read FAQs."
             />
-            <link rel="canonical" href="https://madisonbus.org/about" />
+            <link rel="canonical" href="https://madisonbus.org/about/" />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -73,7 +73,7 @@ export default function AboutPage() {
                     </Typography>
                     <Button
                         component={Link}
-                        to="/map"
+                        to="/map/"
                         startIcon={<MapIcon fontSize="small" />}
                         sx={{ color: '#f0ebd8', textTransform: 'none' }}
                     >
@@ -108,7 +108,7 @@ export default function AboutPage() {
                     </Button>
                     <Button
                         component={Link}
-                        to="/map"
+                        to="/map/"
                         variant="outlined"
                         sx={{ color: '#1f355a', borderColor: '#1f355a' }}
                     >
@@ -147,7 +147,7 @@ export default function AboutPage() {
                     </Typography>
                     <Box component="nav" aria-label="Footer navigation" sx={{ display: 'flex', gap: 2 }}>
                         <Link to="/">arrivals</Link>
-                        <Link to="/map">stop map</Link>
+                        <Link to="/map/">stop map</Link>
                     </Box>
                 </Toolbar>
             </AppBar>

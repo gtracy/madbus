@@ -28,7 +28,7 @@ describe('AboutPage', () => {
     expect(homeLinks.some((link) => link.getAttribute('href') === '/')).toBe(true);
 
     const mapLinks = screen.getAllByRole('link', { name: /map|1,684 stops/i });
-    expect(mapLinks.some((link) => link.getAttribute('href') === '/map')).toBe(true);
+    expect(mapLinks.some((link) => link.getAttribute('href') === '/map/')).toBe(true);
   });
 
   test('sets React 19 metadata and embeds matching FAQPage JSON-LD schema', () => {
@@ -45,7 +45,7 @@ describe('AboutPage', () => {
     );
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://madisonbus.org/about'
+      'https://madisonbus.org/about/'
     );
 
     const jsonLdScript = container.querySelector('script[type="application/ld+json"]')
@@ -82,6 +82,6 @@ describe('NotFoundPage', () => {
     expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 
     expect(screen.getByRole('link', { name: /view bus arrivals/i })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: /explore stop map/i })).toHaveAttribute('href', '/map');
+    expect(screen.getByRole('link', { name: /explore stop map/i })).toHaveAttribute('href', '/map/');
   });
 });

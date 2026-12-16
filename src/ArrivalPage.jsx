@@ -60,16 +60,16 @@ export default function ArrivalPage() {
     const pageDescription = stopCode
         ? `Real-time Madison Metro bus arrival times for stop #${stopCode} in Madison, WI.`
         : 'Real-time Madison Metro bus arrival countdowns for Madison, WI. Bookmark your favorite stops and check live arrival times.';
-    const canonicalUrl = stopCode
-        ? `https://madisonbus.org/stop/${stopCode}`
-        : 'https://madisonbus.org/';
-
+    // Stop pages are intentionally excluded from the index. They carry
+    // noindex only (no canonical) so Google doesn't get the conflicting
+    // "noindex + canonical" signal. The home route keeps its self-canonical.
     return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#ffffff' }}>
             <title>{pageTitle}</title>
             <meta name="description" content={pageDescription} />
-            <link rel="canonical" href={canonicalUrl} />
-            {stopCode && <meta name="robots" content="noindex, follow" />}
+            {stopCode
+                ? <meta name="robots" content="noindex, follow" />
+                : <link rel="canonical" href="https://madisonbus.org/" />}
 
             <AppBar
                 component="header"
@@ -108,7 +108,7 @@ export default function ArrivalPage() {
                         <span>
                             <a href="mailto:feedback@madisonbus.org?subject=MadTransit feedback">feedback</a> <span>&#x1F64F;</span>
                         </span>
-                        <Link to="/about">about</Link>
+                        <Link to="/about/">about</Link>
                     </Typography>
 
                     <InstallPWA />

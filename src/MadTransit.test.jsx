@@ -93,7 +93,7 @@ describe('MadTransit App Verification Flows', () => {
       fireEvent.click(screen.getByText('Add'));
     });
 
-    expect(window.location.pathname).toBe('/map');
+    expect(window.location.pathname).toBe('/map/');
     const markers = await screen.findAllByTestId('map-marker');
     expect(markers).toHaveLength(1);
 

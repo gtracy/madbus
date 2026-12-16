@@ -47,7 +47,7 @@ export default function NotFoundPage() {
                     </Button>
                     <Button
                         component={Link}
-                        to="/map"
+                        to="/map/"
                         variant="outlined"
                         sx={{ color: '#1f355a', borderColor: '#1f355a' }}
                     >
@@ -61,7 +61,7 @@ export default function NotFoundPage() {
                     <Typography variant="subtitle2" sx={{ color: '#f0ebd8' }}>
                         <a href="mailto:feedback@madisonbus.org?subject=MadTransit feedback">feedback</a> <span>&#x1F64F;</span>
                     </Typography>
-                    <Link to="/about">about</Link>
+                    <Link to="/about/">about</Link>
                 </Toolbar>
             </AppBar>
         </Box>
