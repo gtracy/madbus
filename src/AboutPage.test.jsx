@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import AboutPage, { FAQ_ITEMS } from './AboutPage';
+import { getFaqAnswerText } from './faqData';
 import NotFoundPage from './NotFoundPage';
 
 describe('AboutPage', () => {
@@ -17,10 +18,25 @@ describe('AboutPage', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: /about madtransit/i })).toBeInTheDocument();
 
-    // Verify all FAQ items are visible
+    // Verify all FAQ items, steps, and images are visible
     for (const item of FAQ_ITEMS) {
       expect(screen.getByRole('heading', { level: 3, name: item.question })).toBeInTheDocument();
       expect(screen.getByText(item.answer)).toBeInTheDocument();
+      if (item.steps) {
+        for (const { label, text } of item.steps) {
+          expect(screen.getByText(`${label}:`)).toBeInTheDocument();
+          expect(screen.getByText(text)).toBeInTheDocument();
+        }
+      }
+      if (item.images) {
+        for (const image of item.images) {
+          const img = screen.getByRole('img', { name: image.alt });
+          expect(img).toHaveAttribute('src', image.src);
+          expect(img).toHaveAttribute('width', String(image.width));
+          expect(img).toHaveAttribute('height', String(image.height));
+          expect(screen.getByText(image.caption)).toBeInTheDocument();
+        }
+      }
     }
 
     // Verify navigation links to / and /map
@@ -60,7 +76,7 @@ describe('AboutPage', () => {
       expect(parsed.mainEntity[index]['@type']).toBe('Question');
       expect(parsed.mainEntity[index].name).toBe(item.question);
       expect(parsed.mainEntity[index].acceptedAnswer['@type']).toBe('Answer');
-      expect(parsed.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
+      expect(parsed.mainEntity[index].acceptedAnswer.text).toBe(getFaqAnswerText(item));
     });
   });
 });
