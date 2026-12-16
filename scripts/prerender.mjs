@@ -377,11 +377,12 @@ function main() {
     },
     {
       // Shell for /stop/:stopCode. Served via the Amplify rewrite
-      // `/stop/<*>` -> `/stop/index.html` (200). Stop pages are intentionally
+      // `/stop/<*>` -> `/stop-shell.html` (200). The shell lives outside /stop/
+      // so the rewrite target can't match its own source pattern. Stop pages are intentionally
       // excluded from the index, so this shell has a static noindex and no
       // canonical (which previously pointed at the home page).
       key: 'stop',
-      outputPath: resolve(BUILD_DIR, 'stop', 'index.html'),
+      outputPath: resolve(BUILD_DIR, 'stop-shell.html'),
       title: 'Madison Metro Stop Arrivals — MadTransit',
       description: 'Real-time Madison Metro bus arrival times for a single stop in Madison, WI.',
       canonical: null,
