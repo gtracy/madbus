@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FAQ_ITEMS, getFaqAnswerText } from '../src/faqData.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = resolve(__dirname, '..');
@@ -150,40 +151,6 @@ const SHELL_STYLES = {
     'display:inline-block;padding:10px 16px;border-radius:6px;border:1px solid #BDF7C1;color:#BDF7C1;text-decoration:none;font-weight:600;margin-top:8px;',
 };
 
-function buildFaqEntries(stopCountFormatted) {
-  return [
-    {
-      question: 'What is MadTransit?',
-      answer:
-        'MadTransit is a minimalist, commuter-built real-time bus arrival tracker for Madison Metro Transit in Madison, WI. It is designed to show your next bus countdown immediately without clutter or extra taps.',
-    },
-    {
-      question: 'How do I find and bookmark Madison Metro bus stops?',
-      answer: `Open the stop picker in the top bar and select Add, or visit the interactive stop map to browse all ${stopCountFormatted} Madison Metro stops. Tap any stop marker on the map to bookmark it for one-tap access on the arrivals screen.`,
-    },
-    {
-      question: 'How often do arrival times update?',
-      answer:
-        'Arrival countdowns refresh automatically every 30 seconds, tracked by the circular countdown timer in the top-right corner of the arrivals screen.',
-    },
-    {
-      question: 'How do I install MadTransit on my phone?',
-      answer:
-        'MadTransit is a Progressive Web App (PWA) you can add to your home screen without an app store. On iOS Safari, tap the Share button and choose Add to Home Screen. On Android Chrome, tap the browser menu (or the Install button in the footer) and choose Add to Home screen or Install app.',
-    },
-    {
-      question: 'Does MadTransit require an account or track my bookmarks?',
-      answer:
-        'No account or sign-in is required. Your bookmarked bus stops are stored locally in your browser using localStorage and stay on your device.',
-    },
-    {
-      question: 'Is MadTransit affiliated with Madison Metro Transit?',
-      answer:
-        'No. MadTransit is an independent, unofficial project built by a Madison commuter and is not affiliated with or endorsed by Madison Metro Transit or the City of Madison. Real-time arrival predictions and stop information are sourced from Madison Metro Transit public transit data.',
-    },
-  ];
-}
-
 function buildHomeHtml() {
   return `
 <div style="display:flex;flex-direction:column;min-height:100vh;background-color:#ffffff;font-family:'source-sans-pro','Source Sans Pro','Helvetica Neue',Helvetica,Arial,sans-serif;">
@@ -217,13 +184,31 @@ function buildMapNoscript(stopCountFormatted) {
 
 function buildAboutHtml(stopCountFormatted, faqEntries) {
   const faqItemsHtml = faqEntries
-    .map(
-      (item) => `
+    .map((item) => {
+      const stepsHtml = item.steps
+        ? `\n        <ul style="margin:10px 0 0 0;padding-left:24px;">${item.steps
+            .map(({ label, text }) => `<li style="margin-bottom:6px;"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(text)}</li>`)
+            .join('')}</ul>`
+        : '';
+      const imagesHtml = item.images
+        ? `\n        <div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start;gap:16px;">${item.images
+            .map(
+              ({ src, width, height, alt, caption }) => `
+          <figure style="margin:0;padding:12px;border:1px solid #e0e0e0;border-radius:8px;background:#fafafa;">
+            <img src="${escapeHtml(src)}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" style="width:100%;height:auto;border-radius:4px;border:1px solid #e5e7eb;display:block;" />
+            <figcaption style="margin-top:8px;font-size:0.75rem;color:#4b5563;line-height:1.4;">${escapeHtml(caption)}</figcaption>
+          </figure>`
+            )
+            .join('')}
+        </div>`
+        : '';
+
+      return `
       <article style="margin-bottom:24px;">
         <h3 style="margin:0 0 8px 0;color:#1f355a;">${escapeHtml(item.question)}</h3>
-        <p style="margin:0;">${escapeHtml(item.answer)}</p>
-      </article>`
-    )
+        <p style="margin:0;">${escapeHtml(item.answer)}</p>${stepsHtml}${imagesHtml}
+      </article>`;
+    })
     .join('\n');
 
   return `
@@ -297,7 +282,7 @@ function renderRoute(baseHtml, route) {
 function main() {
   const baseHtml = readFileSync(BASE_HTML_PATH, 'utf8');
   const { formatted: stopCountFormatted } = getStopCount();
-  const faqEntries = buildFaqEntries(stopCountFormatted);
+  const faqEntries = FAQ_ITEMS;
 
   const routes = [
     {
@@ -369,7 +354,7 @@ function main() {
           name: item.question,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: item.answer,
+            text: getFaqAnswerText(item),
           },
         })),
       },

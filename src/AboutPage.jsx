@@ -4,42 +4,19 @@ import { AppBar, Box, Button, Container, Divider, Toolbar, Typography } from '@m
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import MapIcon from '@mui/icons-material/Map';
 
-export const FAQ_ITEMS = [
-    {
-        question: 'What is MadTransit?',
-        answer: 'MadTransit is a minimalist, commuter-built real-time bus arrival tracker for Madison Metro Transit in Madison, WI. It is designed to show your next bus countdown immediately without clutter or extra taps.',
-    },
-    {
-        question: 'How do I find and bookmark Madison Metro bus stops?',
-        answer: 'Open the stop picker in the top bar and select Add, or visit the interactive stop map to browse all 1,684 Madison Metro stops. Tap any stop marker on the map to bookmark it for one-tap access on the arrivals screen.',
-    },
-    {
-        question: 'How often do arrival times update?',
-        answer: 'Arrival countdowns refresh automatically every 30 seconds, tracked by the circular countdown timer in the top-right corner of the arrivals screen.',
-    },
-    {
-        question: 'How do I install MadTransit on my phone?',
-        answer: 'MadTransit is a Progressive Web App (PWA) you can add to your home screen without an app store. On iOS Safari, tap the Share button and choose Add to Home Screen. On Android Chrome, tap the browser menu (or the Install button in the footer) and choose Add to Home screen or Install app.',
-    },
-    {
-        question: 'Does MadTransit require an account or track my bookmarks?',
-        answer: 'No account or sign-in is required. Your bookmarked bus stops are stored locally in your browser using localStorage and stay on your device.',
-    },
-    {
-        question: 'Is MadTransit affiliated with Madison Metro Transit?',
-        answer: 'No. MadTransit is an independent, unofficial project built by a Madison commuter and is not affiliated with or endorsed by Madison Metro Transit or the City of Madison. Real-time arrival predictions and stop information are sourced from Madison Metro Transit public transit data.',
-    },
-];
+import { FAQ_ITEMS, getFaqAnswerText } from './faqData';
+
+export { FAQ_ITEMS };
 
 const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQ_ITEMS.map(({ question, answer }) => ({
+    mainEntity: FAQ_ITEMS.map((item) => ({
         '@type': 'Question',
-        name: question,
+        name: item.question,
         acceptedAnswer: {
             '@type': 'Answer',
-            text: answer,
+            text: getFaqAnswerText(item),
         },
     })),
 };
@@ -127,7 +104,7 @@ export default function AboutPage() {
                 </Typography>
 
                 <Box component="section" aria-label="Frequently Asked Questions" sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    {FAQ_ITEMS.map(({ question, answer }) => (
+                    {FAQ_ITEMS.map(({ question, answer, steps, images }) => (
                         <Box key={question} component="article">
                             <Typography variant="h6" component="h3" sx={{ fontWeight: 600, color: '#1f355a', mb: 0.75 }}>
                                 {question}
@@ -135,6 +112,62 @@ export default function AboutPage() {
                             <Typography variant="body1" sx={{ lineHeight: 1.65, color: '#212121' }}>
                                 {answer}
                             </Typography>
+                            {steps && (
+                                <Box component="ul" sx={{ mt: 1.25, mb: 0, pl: 3, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                                    {steps.map(({ label, text }) => (
+                                        <Typography key={label} component="li" variant="body1" sx={{ lineHeight: 1.6, color: '#212121' }}>
+                                            <strong>{label}:</strong> {text}
+                                        </Typography>
+                                    ))}
+                                </Box>
+                            )}
+                            {images && (
+                                <Box
+                                    sx={{
+                                        mt: 2,
+                                        display: 'grid',
+                                        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+                                        alignItems: 'start',
+                                        gap: 2,
+                                    }}
+                                >
+                                    {images.map(({ src, width, height, alt, caption }) => (
+                                        <Box
+                                            key={src}
+                                            component="figure"
+                                            sx={{
+                                                m: 0,
+                                                p: 1.5,
+                                                border: '1px solid #e0e0e0',
+                                                borderRadius: 2,
+                                                bgcolor: '#fafafa',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: 1,
+                                            }}
+                                        >
+                                            <Box
+                                                component="img"
+                                                src={src}
+                                                width={width}
+                                                height={height}
+                                                alt={alt}
+                                                loading="lazy"
+                                                sx={{
+                                                    width: '100%',
+                                                    height: 'auto',
+                                                    borderRadius: 1,
+                                                    border: '1px solid #e5e7eb',
+                                                    display: 'block',
+                                                }}
+                                            />
+                                            <Typography component="figcaption" variant="caption" sx={{ color: '#4b5563', lineHeight: 1.4 }}>
+                                                {caption}
+                                            </Typography>
+                                        </Box>
+                                    ))}
+                                </Box>
+                            )}
                         </Box>
                     ))}
                 </Box>
