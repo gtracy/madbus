@@ -1,0 +1,45 @@
+name: Release Deploy
+
+# Triggers an AWS Amplify build via incoming webhook only when a GitHub Release
+# is published. Requires auto-build to be disabled on the branch in Amplify
+# Console and AMPLIFY_WEBHOOK_URL to be set in GitHub repository secrets.
+on:
+  release:
+    types: [published]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+  deploy:
+    name: Trigger Amplify Deploy
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Trigger Amplify incoming webhook
+        env:
+          AMPLIFY_WEBHOOK_URL: ${{ secrets.AMPLIFY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$AMPLIFY_WEBHOOK_URL" ]; then
+            echo "Error: AMPLIFY_WEBHOOK_URL secret is not set." >&2
+            exit 1
+          fi
+          curl -fsS -X POST -H "Content-Type: application/json" "$AMPLIFY_WEBHOOK_URL"
