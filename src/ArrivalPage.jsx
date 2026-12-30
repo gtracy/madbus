@@ -7,6 +7,7 @@ import RefreshTimer from './components/RefreshTimer';
 import StopList from './components/StopList';
 import Arrival from './components/Arrival';
 import InstallPWA from './components/InstallPWA';
+import FirstTimeLanding from './components/FirstTimeLanding';
 import { useBookmarks } from './bookmarks';
 
 const srOnlySx = {
@@ -25,7 +26,7 @@ export default function ArrivalPage() {
     const { stopCode } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
-    const { bookmarks } = useBookmarks();
+    const { bookmarks, isFirstVisit, completeOnboarding } = useBookmarks();
     const defaultStopID = bookmarks && bookmarks.length > 0 ? bookmarks[0].stop_code : '2389';
     const stateStopID = location.state?.stopID;
     const [activeStopID, setActiveStopID] = useState(stopCode || stateStopID || defaultStopID);
@@ -63,6 +64,21 @@ export default function ArrivalPage() {
     // Stop pages are intentionally excluded from the index. They carry
     // noindex only (no canonical) so Google doesn't get the conflicting
     // "noindex + canonical" signal. The home route keeps its self-canonical.
+
+    // First-time visitors on `/` get the compact landing page; returning
+    // users and deep links (/stop/:stopCode) go straight to arrivals.
+    // SEO metadata is identical either way.
+    if (!stopCode && isFirstVisit) {
+        return (
+            <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#1f355a' }}>
+                <title>{pageTitle}</title>
+                <meta name="description" content={pageDescription} />
+                <link rel="canonical" href="https://madisonbus.org/" />
+                <FirstTimeLanding onGetStarted={completeOnboarding} />
+            </div>
+        );
+    }
+
     return (
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#ffffff' }}>
             <title>{pageTitle}</title>
