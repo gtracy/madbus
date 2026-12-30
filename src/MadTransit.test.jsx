@@ -36,6 +36,8 @@ describe('MadTransit App Verification Flows', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // Returning user: bypass the first-time landing page on `/`.
+    localStorage.setItem('madbus_onboarded', 'true');
     window.history.pushState({}, '', '/');
 
     window.matchMedia = vi.fn().mockImplementation((query) => ({

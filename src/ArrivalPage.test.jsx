@@ -22,6 +22,9 @@ describe('ArrivalPage Integration', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // Default to a returning user so existing tests exercise ArrivalPage
+    // directly; first-visit tests below clear this explicitly.
+    localStorage.setItem('madbus_onboarded', 'true');
     vi.useFakeTimers();
 
     window.matchMedia = vi.fn().mockImplementation((query) => ({
@@ -220,5 +223,128 @@ describe('ArrivalPage Integration', () => {
 
     expect(mockGetArrivals).toHaveBeenCalledTimes(2);
     expect(mockGetArrivals).toHaveBeenLastCalledWith('2389');
+  });
+
+  test('brand-new visitor on / sees FirstTimeLanding, not arrivals, with home SEO metadata', async () => {
+    localStorage.clear();
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <BookmarkProvider>
+            <ArrivalPage />
+          </BookmarkProvider>
+        </MemoryRouter>
+      );
+    });
+
+    expect(screen.getByRole('button', { name: /get started/i })).toBeInTheDocument();
+    expect(screen.getByText(/choose your favorite madison metro stops/i)).toBeInTheDocument();
+    expect(screen.getByText(/free to use/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /install instructions/i })).toHaveAttribute(
+      'href',
+      '/about/'
+    );
+    // Arrivals are not rendered (or fetched) until onboarding completes.
+    expect(mockGetArrivals).not.toHaveBeenCalled();
+    expect(screen.queryByText(/West Transfer/)).not.toBeInTheDocument();
+
+    expect(document.title).toBe('MadTransit — Real-Time Madison Metro Bus Arrivals');
+    expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute(
+      'content',
+      'Real-time Madison Metro bus arrival countdowns for Madison, WI. Bookmark your favorite stops and check live arrival times.'
+    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://madisonbus.org/'
+    );
+  });
+
+  test('clicking Get Started persists madbus_onboarded and transitions to arrivals', async () => {
+    localStorage.clear();
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <BookmarkProvider>
+            <ArrivalPage />
+          </BookmarkProvider>
+        </MemoryRouter>
+      );
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /get started/i }));
+    });
+
+    expect(localStorage.getItem('madbus_onboarded')).toBe('true');
+    expect(screen.queryByRole('button', { name: /get started/i })).not.toBeInTheDocument();
+    expect(mockGetArrivals).toHaveBeenCalledWith('2389');
+    expect(screen.getByText('9')).toBeInTheDocument();
+    expect(screen.getByText(/West Transfer/)).toBeInTheDocument();
+  });
+
+  test('returning visitor with existing bookmarks (no onboarded flag) bypasses landing', async () => {
+    localStorage.clear();
+    localStorage.setItem(
+      'bookmarks',
+      JSON.stringify([
+        { stopID: '2389', stop_code: '2389', intersection: 'Monroe at Leonard', direction: 'Eastbound' },
+      ])
+    );
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <BookmarkProvider>
+            <ArrivalPage />
+          </BookmarkProvider>
+        </MemoryRouter>
+      );
+    });
+
+    expect(screen.queryByRole('button', { name: /get started/i })).not.toBeInTheDocument();
+    expect(mockGetArrivals).toHaveBeenCalledWith('2389');
+    expect(screen.getByText(/West Transfer/)).toBeInTheDocument();
+  });
+
+  test('returning visitor with madbus_onboarded=true bypasses landing', async () => {
+    localStorage.clear();
+    localStorage.setItem('madbus_onboarded', 'true');
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <BookmarkProvider>
+            <ArrivalPage />
+          </BookmarkProvider>
+        </MemoryRouter>
+      );
+    });
+
+    expect(screen.queryByRole('button', { name: /get started/i })).not.toBeInTheDocument();
+    expect(mockGetArrivals).toHaveBeenCalledWith('2389');
+    expect(screen.getByText(/West Transfer/)).toBeInTheDocument();
+  });
+
+  test('deep link /stop/2389 bypasses landing even for a brand-new visitor', async () => {
+    localStorage.clear();
+
+    await act(async () => {
+      render(
+        <MemoryRouter initialEntries={['/stop/2389']}>
+          <BookmarkProvider>
+            <Routes>
+              <Route path="/stop/:stopCode" element={<ArrivalPage />} />
+            </Routes>
+          </BookmarkProvider>
+        </MemoryRouter>
+      );
+    });
+
+    expect(screen.queryByRole('button', { name: /get started/i })).not.toBeInTheDocument();
+    expect(mockGetArrivals).toHaveBeenCalledWith('2389');
+    expect(screen.getByText(/West Transfer/)).toBeInTheDocument();
+    expect(document.title).toBe('Stop #2389 Bus Arrivals — MadTransit');
   });
 });
